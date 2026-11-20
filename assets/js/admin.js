@@ -1,0 +1,256 @@
+/**
+ * 01labstudio - Panel Admin Logic (Autentikasi, Moderasi, & Edit Kontak)
+ * Proyek Akhir Pemrograman Web (M) - Kelompok 5
+ * Mitra: 01labstudio
+ */
+
+document.addEventListener('DOMContentLoaded', async function() {
+    // -------------------------------------------------------------------------
+    // A. LOGIKA HALAMAN LOGIN ADMIN (admin/login.html)
+    // -------------------------------------------------------------------------
+    const loginForm = document.getElementById('adminLoginForm');
+    if (loginForm) {
+        // Jika sudah login, langsung ke dashboard
+        if (sessionStorage.getItem('01_admin_logged') === 'true') {
+            window.location.href = 'index.html';
+            return;
+        }
+
+        const loginAlert = document.getElementById('loginAlert');
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUsername').value.trim();
+            const p = document.getElementById('adminPassword').value;
+
+            // Kredensial default owner mitra
+            if (u === 'admin' && p === 'admin123') {
+                sessionStorage.setItem('01_admin_logged', 'true');
+                sessionStorage.setItem('01_admin_user', 'Daffa Fairuz Izaz');
+                window.location.href = 'index.html';
+            } else {
+                loginAlert.className = 'alert alert-danger';
+                loginAlert.textContent = 'Username atau password salah! Coba username: admin & password: admin123';
+                loginAlert.classList.remove('d-none');
+            }
+        });
+        return; // Selesai untuk halaman login
+    }
+
+    // -------------------------------------------------------------------------
+    // B. LOGIKA DASHBOARD ADMIN (admin/index.html)
+    // -------------------------------------------------------------------------
+    // Guard Sesi: Pastikan admin sudah login
+    if (sessionStorage.getItem('01_admin_logged') !== 'true') {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    // Tombol Logout
+    const btnLogout = document.getElementById('btnLogout');
+    if (btnLogout) {
+        btnLogout.addEventListener('click', function() {
+            sessionStorage.removeItem('01_admin_logged');
+            sessionStorage.removeItem('01_admin_user');
+            window.location.href = 'login.html';
+        });
+    }
+
+    // 1. Load Data Moderasi Testimoni
+    let allAdminTestimonials = [];
+    let currentAdminFilter = 'all';
+
+    async function refreshAdminTestimonials() {
+        const container = document.getElementById('adminTestimonialsList');
+        try {
+            allAdminTestimonials = await window.DB.getTestimonials(false);
+            renderAdminTestimonials();
+            
+            // Update KPI counters
+            const pendingCount = allAdminTestimonials.filter(t => t.status === 'menunggu').length;
+            const approvedCount = allAdminTestimonials.filter(t => t.status === 'disetujui').length;
+            if (document.getElementById('kpiPending')) document.getElementById('kpiPending').textContent = pendingCount;
+            if (document.getElementById('kpiApproved')) document.getElementById('kpiApproved').textContent = approvedCount;
+        } catch (err) {
+            container.innerHTML = '<p class="text-danger">Gagal memuat ulasan.</p>';
+        }
+    }
+
+    function renderAdminTestimonials() {
+        const container = document.getElementById('adminTestimonialsList');
+        if (!container) return;
+
+        let filtered = allAdminTestimonials;
+        if (currentAdminFilter !== 'all') {
+            filtered = allAdminTestimonials.filter(item => item.status === currentAdminFilter);
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center py-4" style="grid-column: 1 / -1;">Tidak ada data testimoni untuk filter ini.</p>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+            <div class="admin-review-card">
+                <div>
+                    <h3 class="card-nama">${escapeHtml(item.nama)}</h3>
+                    <div class="card-stars">${renderStars(item.rating)}</div>
+                    <p class="card-isi">“${escapeHtml(item.isi)}”</p>
+                </div>
+                <div class="admin-card-actions">
+                    <span class="status-badge status-${item.status}">
+                        ${item.status === 'disetujui' ? '✅ Disetujui' : (item.status === 'menunggu' ? '⏳ Menunggu' : '❌ Ditolak')}
+                    </span>
+                    <div class="action-icon-buttons">
+                        <button type="button" class="btn-icon btn-icon-edit" data-id="${item.testimonial_id}" data-nama="${escapeHtml(item.nama)}" data-status="${item.status}" title="Ubah Status">✏️</button>
+                        <button type="button" class="btn-icon btn-icon-delete" data-id="${item.testimonial_id}" title="Hapus">🗑️</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // Event listener Edit Icon ✏️
+        container.querySelectorAll('.btn-icon-edit').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const nama = this.getAttribute('data-nama');
+                const status = this.getAttribute('data-status');
+
+                document.getElementById('editTestimonialId').value = id;
+                document.getElementById('editNama').value = nama;
+                document.getElementById('editStatus').value = status;
+
+                document.getElementById('editModal').classList.add('show');
+            });
+        });
+
+        // Event listener Delete Icon 🗑️
+        container.querySelectorAll('.btn-icon-delete').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.getAttribute('data-id');
+                if (confirm('Hapus permanen testimoni ini?')) {
+                    await window.DB.deleteTestimonial(id);
+                    showAlert('info', `Testimoni #${id} berhasil dihapus.`);
+                    await refreshAdminTestimonials();
+                }
+            });
+        });
+    }
+
+    // Filter status ulasan (Semua, Menunggu, Disetujui)
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentAdminFilter = this.getAttribute('data-filter');
+            renderAdminTestimonials();
+        });
+    });
+
+    // Modal Edit Status Testimoni Handler
+    const editModal = document.getElementById('editModal');
+    const btnCloseEditModal = document.getElementById('btnCloseEditModal');
+    const btnSaveStatus = document.getElementById('btnSaveStatus');
+
+    if (btnCloseEditModal && editModal) {
+        btnCloseEditModal.addEventListener('click', () => editModal.classList.remove('show'));
+    }
+
+    if (btnSaveStatus) {
+        btnSaveStatus.addEventListener('click', async function() {
+            const id = document.getElementById('editTestimonialId').value;
+            const newStatus = document.getElementById('editStatus').value;
+            await window.DB.updateTestimonialStatus(id, newStatus);
+            editModal.classList.remove('show');
+            showAlert('success', `Status ulasan berhasil diperbarui menjadi "${newStatus}".`);
+            await refreshAdminTestimonials();
+        });
+    }
+
+    // 2. Load & Save Form Kontak (Sesuai Wireframe: Whatsapp & Instagram)
+    const contents = await window.DB.getContents();
+    const inputWa = document.getElementById('inputWhatsapp');
+    const inputIg = document.getElementById('inputInstagram');
+    const inputShopee = document.getElementById('inputShopee');
+    const inputAlamat = document.getElementById('inputAlamat');
+    const inputAbout = document.getElementById('inputTentangKami');
+
+    if (inputWa) inputWa.value = contents.link_whatsapp || '';
+    if (inputIg) inputIg.value = contents.link_instagram || '';
+    if (inputShopee) inputShopee.value = contents.link_shopee || '';
+    if (inputAlamat) inputAlamat.value = contents.alamat || '';
+    if (inputAbout) inputAbout.value = contents.tentang_kami || '';
+
+    // Submit Form Kontak
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await window.DB.updateContent('link_whatsapp', inputWa.value.trim());
+            await window.DB.updateContent('link_instagram', inputIg.value.trim());
+            await window.DB.updateContent('link_shopee', inputShopee.value.trim());
+            await window.DB.updateContent('alamat', inputAlamat.value.trim());
+            showAlert('success', 'Informasi kontak berhasil diperbarui!');
+        });
+    }
+
+    // Submit Form Tentang Kami
+    const aboutForm = document.getElementById('aboutForm');
+    if (aboutForm) {
+        aboutForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await window.DB.updateContent('tentang_kami', inputAbout.value.trim());
+            showAlert('success', 'Teks Tentang Kami berhasil diperbarui!');
+        });
+    }
+
+    // 3. Load Rekap Klik Tombol (Analytics) & KPI Ulasan
+    try {
+        const analytics = await window.DB.getAnalytics();
+        let countShopee = 0, countWa = 0, countIg = 0;
+        analytics.forEach(log => {
+            if (log.tujuan === 'shopee') countShopee++;
+            else if (log.tujuan === 'whatsapp') countWa++;
+            else if (log.tujuan === 'instagram') countIg++;
+        });
+
+        if (document.getElementById('statShopee')) document.getElementById('statShopee').textContent = countShopee;
+        if (document.getElementById('statWa')) document.getElementById('statWa').textContent = countWa;
+        if (document.getElementById('statIg')) document.getElementById('statIg').textContent = countIg;
+
+        // Update KPI Ulasan
+        const pendingCount = allAdminTestimonials.filter(t => t.status === 'menunggu').length;
+        const approvedCount = allAdminTestimonials.filter(t => t.status === 'disetujui').length;
+        if (document.getElementById('kpiPending')) document.getElementById('kpiPending').textContent = pendingCount;
+        if (document.getElementById('kpiApproved')) document.getElementById('kpiApproved').textContent = approvedCount;
+    } catch (e) {
+        // Analytics load fallback
+    }
+
+    // Load initial list
+    await refreshAdminTestimonials();
+
+    function showAlert(type, msg) {
+        const alertEl = document.getElementById('adminAlert');
+        if (!alertEl) return;
+        alertEl.className = 'alert alert-' + type;
+        alertEl.textContent = msg;
+        alertEl.classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => alertEl.classList.add('d-none'), 4000);
+    }
+});
+
+function renderStars(rating) {
+    const r = Math.max(1, Math.min(5, parseInt(rating, 10)));
+    return '★'.repeat(r) + '☆'.repeat(5 - r);
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}

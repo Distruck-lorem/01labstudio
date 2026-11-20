@@ -1,0 +1,325 @@
+/* ==========================================================================
+   01labstudio - Admin Stylesheet (Desain Sederhana Sesuai Wireframe DOCX)
+   Proyek Akhir Pemrograman Web (M) - Kelompok 5
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Wireframe Admin Login
+   -------------------------------------------------------------------------- */
+.wireframe-login-body {
+    background-color: #d4d4d8; /* Background canvas abu-abu sesuai wireframe */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.wireframe-header {
+    background: transparent;
+    padding: 1.5rem 0;
+}
+
+.wireframe-header .brand-logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #000000;
+}
+
+.login-center-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.wireframe-login-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 440px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e4e4e7;
+}
+
+.login-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #000000;
+    margin-bottom: 1.75rem;
+}
+
+.wireframe-login-card label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #18181b;
+    margin-bottom: 0.35rem;
+}
+
+.wireframe-login-card .form-control {
+    background-color: #e4e4e7;
+    border: none;
+    border-radius: 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    color: #27272a;
+}
+
+.wireframe-login-card .form-control::placeholder {
+    color: #a1a1aa;
+}
+
+.wireframe-login-card .form-control:focus {
+    background-color: #ffffff;
+    border: 1px solid #71717a;
+    box-shadow: none;
+}
+
+.btn-wireframe-login {
+    background-color: #71717a; /* Tombol abu-abu solid sesuai wireframe */
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    padding: 0.85rem;
+    border-radius: 0;
+    margin-top: 1rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-wireframe-login:hover {
+    background-color: #52525b;
+}
+
+/* --------------------------------------------------------------------------
+   2. Wireframe Admin Dashboard & Sections
+   -------------------------------------------------------------------------- */
+.wireframe-admin-body {
+    background-color: #f4f4f5;
+    min-height: 100vh;
+}
+
+.admin-top-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.admin-top-header .header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 65px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.btn-logout {
+    background-color: #ef4444;
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+}
+
+.btn-logout:hover {
+    background-color: #dc2626;
+}
+
+.admin-main-container {
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+}
+
+.admin-section-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #18181b;
+}
+
+/* Tab filter status ulasan */
+.filter-status-buttons {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.tab-btn {
+    padding: 0.35rem 0.75rem;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.tab-btn.active, .tab-btn:hover {
+    background-color: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+/* Grid Kartu Testimoni Admin (Sesuai Wireframe) */
+.admin-testimoni-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .admin-testimoni-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.admin-review-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.admin-review-card .card-nama {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.admin-review-card .card-stars {
+    font-size: 1.15rem;
+    color: var(--star-color);
+    letter-spacing: 2px;
+    margin-bottom: 0.75rem;
+}
+
+.admin-review-card .card-isi {
+    font-size: 0.95rem;
+    color: #3f3f46;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+}
+
+/* Bar Aksi Bawah Kartu Sesuai Wireframe: Edit ✏️ & Trash 🗑️ */
+.admin-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f4f4f5;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+}
+
+.status-disetujui { background: #dcfce7; color: #15803d; }
+.status-menunggu { background: #fef3c7; color: #b45309; }
+.status-ditolak { background: #fee2e2; color: #b91c1c; }
+
+.action-icon-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    background: none;
+    border: 1px solid #e4e4e7;
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.6rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-icon:hover {
+    background: #f4f4f5;
+    border-color: #a1a1aa;
+}
+
+.btn-icon-delete:hover {
+    background: #fee2e2;
+    border-color: #f87171;
+}
+
+/* --------------------------------------------------------------------------
+   3. Wireframe Section Kontak
+   -------------------------------------------------------------------------- */
+.wireframe-contact-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: var(--radius-sm);
+}
+
+.contact-inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .contact-inputs-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.wireframe-contact-card label {
+    font-size: 0.95rem;
+    color: #18181b;
+    margin-bottom: 0.35rem;
+}
+
+.wireframe-contact-card .form-control {
+    background-color: #f4f4f5;
+    border: 1px solid #e4e4e7;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+}
+
+.wireframe-contact-card .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   4. Analytics Grid
+   -------------------------------------------------------------------------- */
+.analytics-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #71717a;
+    margin-bottom: 0.35rem;
+}
+
+.stat-val {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #18181b;
+}

@@ -1,0 +1,226 @@
+/**
+ * 01labstudio - Supabase PostgreSQL Client & Local Fallback Adapter
+ * Proyek Akhir Pemrograman Web (M) - Kelompok 5
+ * Mitra: 01labstudio
+ */
+
+// Konfigurasi Supabase Project (Ganti dengan URL & Anon Key dari Dashboard Supabase Anda)
+const SUPABASE_CONFIG = {
+    url: window.ENV_SUPABASE_URL || 'https://ofuxkbojklbznavnmnks.supabase.co',
+    anonKey: window.ENV_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mdXhrYm9qa2xiem5hdm5tbmtzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MzA5MDcsImV4cCI6MjExMDEwNjkwN30.ov66JenstDw8L9z1XPku0dt2uVDwAo6432jhT79LTjM'
+};
+
+// Cek apakah Supabase SDK terpasang & sudah dikonfigurasi (bukan placeholder YOUR_PROJECT_ID)
+const isSupabaseConfigured = SUPABASE_CONFIG.url && 
+                             !SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID') && 
+                             SUPABASE_CONFIG.anonKey && 
+                             !SUPABASE_CONFIG.anonKey.includes('YOUR_SUPABASE_ANON_KEY') &&
+                             typeof supabase !== 'undefined' && 
+                             Boolean(supabase.createClient);
+
+let sbClient = null;
+if (isSupabaseConfigured) {
+    try {
+        sbClient = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+        console.log('[01labstudio] Supabase PostgreSQL connected successfully.');
+    } catch (err) {
+        console.warn('[01labstudio] Supabase initialization failed, falling back to local storage adapter:', err);
+    }
+} else {
+    console.info('[01labstudio] Running in Local Storage Demo Mode. Set SUPABASE_CONFIG to connect live PostgreSQL.');
+}
+
+// ============================================================================
+// Data Awal Fallback (Untuk demonstrasi instan saat Supabase belum disetup)
+// ============================================================================
+const DEFAULT_CONTENTS = {
+    tentang_kami: "01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved) dan parfum preloved original. Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.",
+    link_whatsapp: "https://wa.me/6282332966651",
+    link_instagram: "https://instagram.com/01labstudio",
+    link_shopee: "https://shopee.co.id/01labstudio",
+    alamat: "Jl. Tanjung Hulu II No.13 GKB Gresik"
+};
+
+const DEFAULT_FAQS = [
+    { faq_id: 1, pertanyaan: "Apakah pakaian thrift sudah dicuci dan bersih?", jawaban: "Semua pakaian di 01labstudio telah melalui proses deep laundry dan sortir ketat, terjamin wangi serta siap langsung dipakai.", urutan: 1 },
+    { faq_id: 2, pertanyaan: "Bagaimana cara memesan barang di 01labstudio?", jawaban: "Pemesanan dapat langsung dilakukan via Shopee resmi kami untuk perlindungan transaksi & gratis ongkir, atau chat langsung via WhatsApp admin.", urutan: 2 },
+    { faq_id: 3, pertanyaan: "Apakah ada kebijakan retur atau penukaran?", jawaban: "Karena setiap pakaian thrift adalah koleksi kurasi tunggal (1 pcs per model), pastikan membaca panduan ukuran panjang × lebar pada deskripsi sebelum checkout.", urutan: 3 },
+    { faq_id: 4, pertanyaan: "Apa itu produk parfum preloved?", jawaban: "Koleksi botol wewangian original preloved terkurasi hasil kolaborasi bersama partner @sotdna.id dengan kondisi transparan.", urutan: 4 }
+];
+
+const DEFAULT_TESTIMONIALS = [
+    { testimonial_id: 1, nama: "Rian K.", rating: 5, isi: "Kondisi hoodie Undefeated-nya mantap banget! Masih pekat dan wanginya enak pas unboxing paket.", status: "disetujui", dibuat_pada: new Date(Date.now() - 3 * 86400000).toISOString() },
+    { testimonial_id: 2, nama: "Dimas", rating: 5, isi: "Udah langganan dari 2021. Kurasi barang 01labstudio gapernah gagal, jahitan dan sablon masih aman banget.", status: "disetujui", dibuat_pada: new Date(Date.now() - 2 * 86400000).toISOString() },
+    { testimonial_id: 3, nama: "Salsabila M.", rating: 5, isi: "Beli parfum preloved kolab sotdna.id, aromanya original dan tahan seharian. Bakal repeat order!", status: "disetujui", dibuat_pada: new Date(Date.now() - 86400000).toISOString() },
+    { testimonial_id: 4, nama: "Fajar P.", rating: 4, isi: "Pengiriman via Shopee cepat, ukurannya pas sesuai deskripsi PxL.", status: "disetujui", dibuat_pada: new Date().toISOString() },
+    { testimonial_id: 5, nama: "Anonim", rating: 5, isi: "Pelayanan via WhatsApp ramah banget waktu tanya detail kondisi barang. Ulasan ini menunggu moderasi admin.", status: "menunggu", dibuat_pada: new Date().toISOString() }
+];
+
+// Helper inisialisasi localStorage
+function initLocalStorageData() {
+    if (!localStorage.getItem('01_contents')) {
+        localStorage.setItem('01_contents', JSON.stringify(DEFAULT_CONTENTS));
+    }
+    if (!localStorage.getItem('01_faqs')) {
+        localStorage.setItem('01_faqs', JSON.stringify(DEFAULT_FAQS));
+    }
+    if (!localStorage.getItem('01_testimonials')) {
+        localStorage.setItem('01_testimonials', JSON.stringify(DEFAULT_TESTIMONIALS));
+    }
+    if (!localStorage.getItem('01_analytics')) {
+        localStorage.setItem('01_analytics', JSON.stringify([
+            { analytics_id: 1, tujuan: 'shopee', dibuat_pada: new Date(Date.now() - 10800000).toISOString() },
+            { analytics_id: 2, tujuan: 'whatsapp', dibuat_pada: new Date(Date.now() - 7200000).toISOString() },
+            { analytics_id: 3, tujuan: 'instagram', dibuat_pada: new Date(Date.now() - 3600000).toISOString() }
+        ]));
+    }
+}
+initLocalStorageData();
+
+// ============================================================================
+// Service API Layer (Abstraksi seragam untuk Supabase / LocalStorage)
+// ============================================================================
+window.DB = {
+    // 1. Ambil Konten Profil & Link
+    async getContents() {
+        if (sbClient) {
+            const { data, error } = await sbClient.from('contents').select('*');
+            if (!error && data) {
+                const map = {};
+                data.forEach(item => { map[item.content_id] = item.isi; });
+                return map;
+            }
+        }
+        return JSON.parse(localStorage.getItem('01_contents')) || DEFAULT_CONTENTS;
+    },
+
+    // 2. Update Konten Profil & Link Kontak (Admin)
+    async updateContent(key, value) {
+        if (sbClient) {
+            const { error } = await sbClient
+                .from('contents')
+                .upsert({ content_id: key, isi: value, diubah_pada: new Date().toISOString() });
+            if (error) console.error('Supabase update content error:', error);
+        }
+        const current = JSON.parse(localStorage.getItem('01_contents')) || DEFAULT_CONTENTS;
+        current[key] = value;
+        localStorage.setItem('01_contents', JSON.stringify(current));
+        return true;
+    },
+
+    // 3. Ambil Testimoni (Publik: status = 'disetujui'; Admin: semua)
+    async getTestimonials(onlyApproved = true) {
+        if (sbClient) {
+            let query = sbClient.from('testimonials').select('*').order('testimonial_id', { ascending: false });
+            if (onlyApproved) {
+                query = query.eq('status', 'disetujui');
+            }
+            const { data, error } = await query;
+            if (!error && data) return data;
+        }
+        const list = JSON.parse(localStorage.getItem('01_testimonials')) || DEFAULT_TESTIMONIALS;
+        if (onlyApproved) {
+            return list.filter(item => item.status === 'disetujui');
+        }
+        return list;
+    },
+
+    // 4. Kirim Ulasan Pembeli Baru (Status default 'menunggu')
+    async addTestimonial(nama, rating, isi) {
+        const newRecord = {
+            nama: nama.trim(),
+            rating: parseInt(rating, 10),
+            isi: isi.trim(),
+            status: 'menunggu',
+            dibuat_pada: new Date().toISOString()
+        };
+
+        if (sbClient) {
+            const { data, error } = await sbClient.from('testimonials').insert([newRecord]).select();
+            if (error) {
+                console.error('Supabase insert testimonial error:', error);
+                throw error;
+            }
+            return data[0];
+        }
+
+        const list = JSON.parse(localStorage.getItem('01_testimonials')) || DEFAULT_TESTIMONIALS;
+        newRecord.testimonial_id = Date.now();
+        list.unshift(newRecord);
+        localStorage.setItem('01_testimonials', JSON.stringify(list));
+        return newRecord;
+    },
+
+    // 5. Update Status Ulasan (Admin: 'disetujui' / 'ditolak')
+    async updateTestimonialStatus(id, newStatus) {
+        if (sbClient) {
+            const { error } = await sbClient
+                .from('testimonials')
+                .update({ status: newStatus })
+                .eq('testimonial_id', id);
+            if (error) console.error('Supabase update status error:', error);
+        }
+        const list = JSON.parse(localStorage.getItem('01_testimonials')) || DEFAULT_TESTIMONIALS;
+        const target = list.find(item => item.testimonial_id == id);
+        if (target) {
+            target.status = newStatus;
+            localStorage.setItem('01_testimonials', JSON.stringify(list));
+        }
+        return true;
+    },
+
+    // 6. Hapus Testimoni (Admin)
+    async deleteTestimonial(id) {
+        if (sbClient) {
+            const { error } = await sbClient
+                .from('testimonials')
+                .delete()
+                .eq('testimonial_id', id);
+            if (error) console.error('Supabase delete error:', error);
+        }
+        let list = JSON.parse(localStorage.getItem('01_testimonials')) || DEFAULT_TESTIMONIALS;
+        list = list.filter(item => item.testimonial_id != id);
+        localStorage.setItem('01_testimonials', JSON.stringify(list));
+        return true;
+    },
+
+    // 7. Ambil Daftar FAQ
+    async getFaqs() {
+        if (sbClient) {
+            const { data, error } = await sbClient.from('faqs').select('*').order('urutan', { ascending: true });
+            if (!error && data) return data;
+        }
+        return JSON.parse(localStorage.getItem('01_faqs')) || DEFAULT_FAQS;
+    },
+
+    // 8. Catat Rekap Klik Tombol (Analytics ramah privasi, tanpa IP)
+    async trackClick(tujuan) {
+        const record = {
+            tujuan: tujuan,
+            dibuat_pada: new Date().toISOString()
+        };
+
+        if (sbClient) {
+            try {
+                await sbClient.from('analytics').insert([record]);
+            } catch (e) {
+                // Non-blocking
+            }
+        }
+
+        const list = JSON.parse(localStorage.getItem('01_analytics')) || [];
+        record.analytics_id = Date.now();
+        list.unshift(record);
+        if (list.length > 50) list.pop();
+        localStorage.setItem('01_analytics', JSON.stringify(list));
+    },
+
+    // 9. Ambil Rekap Analytics (Admin)
+    async getAnalytics() {
+        if (sbClient) {
+            const { data, error } = await sbClient.from('analytics').select('*').order('dibuat_pada', { ascending: false }).limit(20);
+            if (!error && data) return data;
+        }
+        return JSON.parse(localStorage.getItem('01_analytics')) || [];
+    }
+};

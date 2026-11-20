@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <title>Login Panel Admin - 01labstudio</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="wireframe-login-body">
+
+    <!-- Header Sesuai Wireframe -->
+    <header class="wireframe-header">
+        <div class="container">
+            <a href="../index.html" class="brand-logo">01labstudio</a>
+        </div>
+    </header>
+
+    <!-- Kartu Login Tengah Sesuai Sketsa Wireframe -->
+    <div class="login-center-wrapper">
+        <div class="wireframe-login-card">
+            <h2 class="login-title">Login</h2>
+
+            <div id="loginAlert" class="alert d-none"></div>
+
+            <form id="adminLoginForm">
+                <div class="form-group mb-3">
+                    <label for="adminUsername">Username</label>
+                    <input type="text" id="adminUsername" class="form-control" placeholder="username" required autofocus>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" class="form-control" placeholder="password" required>
+                </div>
+
+                <button type="submit" id="btnLoginSubmit" class="btn btn-wireframe-login btn-block">
+                    LOGIN
+                </button>
+            </form>
+
+            <div class="login-help text-center mt-3">
+                <small class="text-muted">Kredensial bawaan: <code>admin</code> / <code>admin123</code></small>
+                <div class="mt-2">
+                    <a href="../index.html" class="text-muted small">&larr; Kembali ke Website</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/supabase-client.js"></script>
+    <script src="../assets/js/admin.js"></script>
+</body>
+</html>

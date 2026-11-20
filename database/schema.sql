@@ -1,0 +1,85 @@
+-- ============================================================================
+-- Skema Basis Data PostgreSQL (Supabase)
+-- Proyek Akhir Pemrograman Web (M) - Kelompok 5
+-- Mitra: 01labstudio
+-- ============================================================================
+
+-- 1. Tabel Testimoni Pembeli
+CREATE TABLE IF NOT EXISTS testimonials (
+    testimonial_id BIGSERIAL PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    isi TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'menunggu' CHECK (status IN ('menunggu', 'disetujui', 'ditolak')),
+    dibuat_pada TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 2. Tabel Konten Teks Halaman (Tentang Kami, Kontak, dll.)
+CREATE TABLE IF NOT EXISTS contents (
+    content_id VARCHAR(50) PRIMARY KEY,
+    isi TEXT NOT NULL,
+    diubah_pada TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 3. Tabel Tanya Jawab (FAQ)
+CREATE TABLE IF NOT EXISTS faqs (
+    faq_id BIGSERIAL PRIMARY KEY,
+    pertanyaan TEXT NOT NULL,
+    jawaban TEXT NOT NULL,
+    urutan INTEGER DEFAULT 0
+);
+
+-- 4. Tabel Akun Administrator (Owner Mitra)
+CREATE TABLE IF NOT EXISTS admins (
+    admin_id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL
+);
+
+-- 5. Tabel Rekap Klik Tombol (Analytics Ramah Privasi Tanpa IP)
+CREATE TABLE IF NOT EXISTS analytics (
+    analytics_id BIGSERIAL PRIMARY KEY,
+    tujuan VARCHAR(50) NOT NULL CHECK (tujuan IN ('whatsapp', 'instagram', 'shopee')),
+    dibuat_pada TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================================
+-- Data Awal (Seed Data)
+-- ============================================================================
+
+-- Isi Konten Profil Mitra (Sesuai Hasil Wawancara Nyata)
+INSERT INTO contents (content_id, isi) VALUES
+('tentang_kami', '01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved) dan parfum preloved original. Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.'),
+('link_whatsapp', 'https://wa.me/6282332966651'),
+('link_instagram', 'https://instagram.com/01labstudio'),
+('link_shopee', 'https://shopee.co.id/01labstudio'),
+('alamat', 'Jl. Tanjung Hulu II No.13 GKB Gresik')
+ON CONFLICT (content_id) DO UPDATE SET isi = EXCLUDED.isi;
+
+-- Isi Daftar FAQ Awal
+INSERT INTO faqs (faq_id, pertanyaan, jawaban, urutan) VALUES
+(1, 'Apakah pakaian thrift sudah dicuci dan bersih?', 'Semua pakaian di 01labstudio telah melalui proses deep laundry dan sortir ketat, terjamin wangi serta siap langsung dipakai.', 1),
+(2, 'Bagaimana cara memesan barang di 01labstudio?', 'Pemesanan dapat langsung dilakukan via Shopee resmi kami untuk perlindungan transaksi & gratis ongkir, atau chat langsung via WhatsApp admin.', 2),
+(3, 'Apakah ada kebijakan retur atau penukaran?', 'Karena setiap pakaian thrift adalah koleksi kurasi tunggal (1 pcs per model), pastikan membaca panduan ukuran panjang × lebar pada deskripsi sebelum checkout.', 3),
+(4, 'Apa itu produk parfum preloved?', 'Koleksi botol wewangian original preloved terkurasi hasil kolaborasi bersama partner @sotdna.id dengan kondisi transparan.', 4)
+ON CONFLICT (faq_id) DO NOTHING;
+
+-- Akun Administrator Default (username: admin, password: admin123)
+-- Menggunakan hash SHA-256 untuk keamanan
+INSERT INTO admins (admin_id, username, password_hash) VALUES
+(1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822808174e41129')
+ON CONFLICT (username) DO NOTHING;
+
+-- Contoh Testimoni Pembeli
+INSERT INTO testimonials (nama, rating, isi, status, dibuat_pada) VALUES
+('Rian K.', 5, 'Kondisi hoodie Undefeated-nya mantap banget! Masih pekat dan wanginya enak pas unboxing paket.', 'disetujui', NOW() - INTERVAL '3 days'),
+('Dimas', 5, 'Udah langganan dari 2021. Kurasi barang 01labstudio gapernah gagal, jahitan dan sablon masih aman banget.', 'disetujui', NOW() - INTERVAL '2 days'),
+('Salsabila M.', 5, 'Beli parfum preloved kolab sotdna.id, aromanya original dan tahan seharian. Bakal repeat order!', 'disetujui', NOW() - INTERVAL '1 day'),
+('Fajar P.', 4, 'Pengiriman via Shopee cepat, ukurannya pas sesuai deskripsi PxL.', 'disetujui', NOW()),
+('Anonim', 5, 'Pelayanan via WhatsApp ramah banget waktu tanya detail kondisi barang.', 'menunggu', NOW());
+
+-- Log Analytics Awal
+INSERT INTO analytics (tujuan, dibuat_pada) VALUES
+('shopee', NOW() - INTERVAL '5 hours'),
+('whatsapp', NOW() - INTERVAL '3 hours'),
+('instagram', NOW() - INTERVAL '1 hour');

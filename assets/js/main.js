@@ -1,0 +1,153 @@
+/**
+ * 01labstudio - Navigasi, Accordion FAQ, & Loader Konten
+ * Proyek Akhir Pemrograman Web (M) - Kelompok 5
+ * Mitra: 01labstudio
+ */
+
+document.addEventListener('DOMContentLoaded', async function() {
+    // 1. Toggle Hamburger Menu Navigasi Mobile (360px support)
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+
+    if (navToggle && mainNav) {
+        navToggle.addEventListener('click', function() {
+            const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
+            navToggle.setAttribute('aria-expanded', !isExpanded);
+            mainNav.classList.toggle('active');
+        });
+
+        // Tutup menu saat tautan diklik
+        mainNav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mainNav.classList.remove('active');
+                navToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // Tutup jika klik di luar
+        document.addEventListener('click', (e) => {
+            if (!mainNav.contains(e.target) && !navToggle.contains(e.target) && mainNav.classList.contains('active')) {
+                mainNav.classList.remove('active');
+                navToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    // 2. Load Konten Dinamis (Tentang Kami & Tautan Kontak)
+    try {
+        const contents = await window.DB.getContents();
+
+        if (contents.tentang_kami && document.getElementById('aboutText')) {
+            document.getElementById('aboutText').textContent = contents.tentang_kami;
+        }
+
+        if (contents.alamat && document.getElementById('footerAlamat')) {
+            document.getElementById('footerAlamat').textContent = '📍 ' + contents.alamat;
+        }
+
+        // Sinkronisasi Link Shopee
+        if (contents.link_shopee) {
+            ['navShopeeBtn', 'heroShopeeBtn', 'floatShopeeBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = contents.link_shopee;
+            });
+        }
+
+        // Sinkronisasi Link WhatsApp
+        if (contents.link_whatsapp) {
+            ['navWaBtn', 'heroWaBtn', 'floatWaBtn', 'footerWaBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = contents.link_whatsapp;
+            });
+        }
+
+        // Sinkronisasi Link Instagram
+        if (contents.link_instagram) {
+            const igBtn = document.getElementById('footerIgBtn');
+            if (igBtn) igBtn.href = contents.link_instagram;
+        }
+    } catch (err) {
+        console.warn('Gagal memuat konten dinamis:', err);
+    }
+
+    // 3. Load & Render Accordion FAQ
+    const faqList = document.getElementById('faqList');
+    if (faqList) {
+        try {
+            const faqs = await window.DB.getFaqs();
+            faqList.innerHTML = '';
+
+            if (faqs.length === 0) {
+                faqList.innerHTML = '<p class="text-center text-muted">Belum ada pertanyaan FAQ.</p>';
+            } else {
+                faqs.forEach(faq => {
+                    const item = document.createElement('div');
+                    item.className = 'faq-item';
+                    item.innerHTML = `
+                        <div class="faq-header">
+                            <span>${escapeHtml(faq.pertanyaan)}</span>
+                            <span class="faq-arrow">▼</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>${escapeHtml(faq.jawaban)}</p>
+                        </div>
+                    `;
+
+                    // Accordion toggle click
+                    item.querySelector('.faq-header').addEventListener('click', function() {
+                        const isOpen = item.classList.contains('open');
+                        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+                        if (!isOpen) item.classList.add('open');
+                    });
+
+                    faqList.appendChild(item);
+                });
+            }
+        } catch (err) {
+            faqList.innerHTML = '<p class="text-center text-danger">Gagal memuat FAQ.</p>';
+        }
+    }
+
+    // 4. Modal Testimoni Handlers
+    const reviewModal = document.getElementById('reviewModal');
+    const btnOpenModal = document.getElementById('btnOpenModal');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+
+    if (btnOpenModal && reviewModal) {
+        btnOpenModal.addEventListener('click', () => {
+            // Cek apakah device sudah pernah kirim ulasan
+            if (localStorage.getItem('01_has_submitted_review') === 'true') {
+                alert('Anda sudah pernah mengirimkan ulasan dari perangkat ini. Terima kasih!');
+                return;
+            }
+            reviewModal.classList.add('show');
+            reviewModal.setAttribute('aria-hidden', 'false');
+        });
+    }
+
+    if (btnCloseModal && reviewModal) {
+        btnCloseModal.addEventListener('click', () => {
+            reviewModal.classList.remove('show');
+            reviewModal.setAttribute('aria-hidden', 'true');
+        });
+    }
+
+    // Klik di luar modal untuk menutup
+    window.addEventListener('click', (e) => {
+        if (e.target === reviewModal) {
+            reviewModal.classList.remove('show');
+            reviewModal.setAttribute('aria-hidden', 'true');
+        }
+    });
+});
+
+// Utility sanitasi XSS
+function escapeHtml(str) {
+    if (!str) return '';
+    return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
