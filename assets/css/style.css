@@ -74,10 +74,18 @@ a {
 }
 
 .brand-logo {
+    display: inline-flex;
+    align-items: center;
     font-size: 1.35rem;
     font-weight: 800;
     color: var(--primary);
     letter-spacing: -0.5px;
+}
+
+.brand-logo-img {
+    height: 36px;
+    width: auto;
+    display: block;
 }
 
 .nav-toggle {
@@ -586,6 +594,13 @@ a {
 .footer-brand {
     font-size: 1.35rem;
     font-weight: 800;
+    margin-bottom: 0.65rem;
+}
+
+.footer-brand-img {
+    height: 64px;
+    width: auto;
+    display: block;
     margin-bottom: 0.65rem;
 }
 
