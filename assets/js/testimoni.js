@@ -97,14 +97,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 isValid = false;
             }
 
-            // Validasi Isi Ulasan
-            if (!isiInput.value.trim()) {
-                showError('inputIsi', 'errIsi', 'Isi ulasan wajib diisi.');
-                isValid = false;
-            } else if (isiInput.value.trim().length < 10) {
-                showError('inputIsi', 'errIsi', 'Ulasan terlalu singkat (minimal 10 karakter).');
-                isValid = false;
-            }
+            // Isi Ulasan bersifat opsional (tidak wajib diisi)
 
             if (!isValid) return;
 
