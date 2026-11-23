@@ -299,6 +299,21 @@ a {
     gap: 0.75rem;
 }
 
+.hero-cta-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+}
+
+.hero-cta-icon-primary {
+    filter: brightness(0) invert(1);
+}
+
+.hero-cta-icon-secondary {
+    filter: brightness(0) invert(0);
+}
+
 /* Section: Kategori Pilihan (Direct Redirect Shopee) */
 .section-kategori {
     background-color: #ffffff;
@@ -578,6 +593,22 @@ a {
 .btn-float-wa { background-color: var(--wa-color); }
 .btn-float-shopee { background-color: var(--shopee-color); }
 
+.float-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0) invert(1);
+}
+
+.social-icon-img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0) invert(1);
+}
+
 /* Footer (Sesuai Wireframe: Background Gelap, Teks Kiri, Ikon Kanan) */
 .site-footer {
     background-color: var(--footer-bg);
@@ -602,6 +633,7 @@ a {
     width: auto;
     display: block;
     margin-bottom: 0.65rem;
+    filter: brightness(0) invert(1);
 }
 
 .footer-desc {
