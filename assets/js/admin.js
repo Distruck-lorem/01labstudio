@@ -226,8 +226,185 @@ document.addEventListener('DOMContentLoaded', async function() {
         // Analytics load fallback
     }
 
+    // 4. Logika Kelola FAQ (Tanya Jawab)
+    const MAX_FAQS = 8;
+    let allAdminFaqs = [];
+
+    const faqModal = document.getElementById('faqModal');
+    const btnOpenFaqModal = document.getElementById('btnOpenFaqModal');
+    const btnCloseFaqModal = document.getElementById('btnCloseFaqModal');
+    const faqForm = document.getElementById('faqForm');
+    const faqIdInput = document.getElementById('faqId');
+    const faqPertanyaanInput = document.getElementById('faqPertanyaan');
+    const faqJawabanInput = document.getElementById('faqJawaban');
+    const faqPertanyaanCount = document.getElementById('faqPertanyaanCount');
+    const faqJawabanCount = document.getElementById('faqJawabanCount');
+    const faqModalTitle = document.getElementById('faqModalTitle');
+
+    // Counter karakter FAQ Pertanyaan
+    if (faqPertanyaanInput && faqPertanyaanCount) {
+        faqPertanyaanInput.addEventListener('input', function() {
+            faqPertanyaanCount.textContent = `${this.value.length} / 150`;
+        });
+    }
+
+    // Counter karakter FAQ Jawaban
+    if (faqJawabanInput && faqJawabanCount) {
+        faqJawabanInput.addEventListener('input', function() {
+            faqJawabanCount.textContent = `${this.value.length} / 500`;
+        });
+    }
+
+    // Buka Modal Tambah FAQ
+    if (btnOpenFaqModal && faqModal) {
+        btnOpenFaqModal.addEventListener('click', function() {
+            if (allAdminFaqs.length >= MAX_FAQS) {
+                showAlert('warning', `Batas maksimal ${MAX_FAQS} FAQ sudah tercapai. Silakan edit atau hapus FAQ lama terlebih dahulu.`);
+                return;
+            }
+            faqIdInput.value = '';
+            faqForm.reset();
+            if (faqPertanyaanCount) faqPertanyaanCount.textContent = '0 / 150';
+            if (faqJawabanCount) faqJawabanCount.textContent = '0 / 500';
+            if (faqModalTitle) faqModalTitle.textContent = 'Tambah Pertanyaan FAQ';
+            faqModal.classList.add('show');
+            faqPertanyaanInput.focus();
+        });
+    }
+
+    // Tutup Modal FAQ
+    if (btnCloseFaqModal && faqModal) {
+        btnCloseFaqModal.addEventListener('click', () => faqModal.classList.remove('show'));
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target === faqModal) {
+            faqModal.classList.remove('show');
+        }
+    });
+
+    // Simpan FAQ (Tambah / Edit)
+    if (faqForm) {
+        faqForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const q = faqPertanyaanInput.value.trim();
+            const a = faqJawabanInput.value.trim();
+            const id = faqIdInput.value;
+
+            if (q.length < 5) {
+                alert('Pertanyaan minimal 5 karakter.');
+                return;
+            }
+            if (a.length < 10) {
+                alert('Jawaban minimal 10 karakter.');
+                return;
+            }
+
+            try {
+                if (id) {
+                    await window.DB.updateFaq(id, q, a);
+                    showAlert('success', 'Pertanyaan FAQ berhasil diperbarui!');
+                } else {
+                    if (allAdminFaqs.length >= MAX_FAQS) {
+                        showAlert('warning', `Batas maksimal ${MAX_FAQS} FAQ sudah tercapai.`);
+                        return;
+                    }
+                    await window.DB.addFaq(q, a);
+                    showAlert('success', 'Pertanyaan FAQ baru berhasil ditambahkan!');
+                }
+                faqModal.classList.remove('show');
+                await refreshAdminFaqs();
+            } catch (err) {
+                showAlert('danger', 'Gagal menyimpan FAQ. Silakan coba lagi.');
+            }
+        });
+    }
+
+    async function refreshAdminFaqs() {
+        const container = document.getElementById('adminFaqList');
+        if (!container) return;
+        try {
+            allAdminFaqs = await window.DB.getFaqs();
+            renderAdminFaqs();
+        } catch (err) {
+            container.innerHTML = '<p class="text-danger">Gagal memuat daftar FAQ.</p>';
+        }
+    }
+
+    function renderAdminFaqs() {
+        const container = document.getElementById('adminFaqList');
+        if (!container) return;
+
+        // Update indikator batas maksimal pada tombol
+        if (btnOpenFaqModal) {
+            btnOpenFaqModal.textContent = `➕ Tambah FAQ (${allAdminFaqs.length}/${MAX_FAQS})`;
+            if (allAdminFaqs.length >= MAX_FAQS) {
+                btnOpenFaqModal.classList.add('btn-secondary');
+                btnOpenFaqModal.classList.remove('btn-primary');
+            } else {
+                btnOpenFaqModal.classList.add('btn-primary');
+                btnOpenFaqModal.classList.remove('btn-secondary');
+            }
+        }
+
+        if (allAdminFaqs.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center py-4">Belum ada pertanyaan FAQ. Klik tombol Tambah FAQ untuk membuat.</p>';
+            return;
+        }
+
+        container.innerHTML = allAdminFaqs.map((item, idx) => `
+            <div class="admin-faq-card">
+                <div class="admin-faq-content">
+                    <h3 class="admin-faq-q">${idx + 1}. ${escapeHtml(item.pertanyaan)}</h3>
+                    <p class="admin-faq-a">${escapeHtml(item.jawaban)}</p>
+                </div>
+                <div class="admin-faq-actions">
+                    <button type="button" class="btn-icon btn-faq-edit" 
+                        data-id="${item.faq_id}" 
+                        data-q="${escapeHtml(item.pertanyaan)}" 
+                        data-a="${escapeHtml(item.jawaban)}" 
+                        title="Edit FAQ">✏️</button>
+                    <button type="button" class="btn-icon btn-icon-delete btn-faq-delete" 
+                        data-id="${item.faq_id}" 
+                        title="Hapus FAQ">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+
+        // Event listener Edit FAQ ✏️
+        container.querySelectorAll('.btn-faq-edit').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const q = this.getAttribute('data-q');
+                const a = this.getAttribute('data-a');
+
+                faqIdInput.value = id;
+                faqPertanyaanInput.value = q;
+                faqJawabanInput.value = a;
+                if (faqPertanyaanCount) faqPertanyaanCount.textContent = `${q.length} / 150`;
+                if (faqJawabanCount) faqJawabanCount.textContent = `${a.length} / 500`;
+                if (faqModalTitle) faqModalTitle.textContent = 'Edit Pertanyaan FAQ';
+                faqModal.classList.add('show');
+                faqPertanyaanInput.focus();
+            });
+        });
+
+        // Event listener Hapus FAQ 🗑️
+        container.querySelectorAll('.btn-faq-delete').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.getAttribute('data-id');
+                if (confirm('Apakah Anda yakin ingin menghapus pertanyaan FAQ ini?')) {
+                    await window.DB.deleteFaq(id);
+                    showAlert('info', 'FAQ berhasil dihapus.');
+                    await refreshAdminFaqs();
+                }
+            });
+        });
+    }
+
     // Load initial list
     await refreshAdminTestimonials();
+    await refreshAdminFaqs();
 
     function showAlert(type, msg) {
         const alertEl = document.getElementById('adminAlert');

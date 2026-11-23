@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
     <title>Panel Admin - 01labstudio</title>
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../assets/images/logo_01labstudio-removed.png">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +25,10 @@
     <!-- Header Sesuai Wireframe -->
     <header class="admin-top-header">
         <div class="container header-container">
-            <a href="index.html" class="brand-logo">01labstudio</a>
+            <a href="index.html" class="brand-logo">
+                <img src="../assets/images/logo_01labstudio-removed.png" alt="Logo 01labstudio" class="brand-logo-img">
+                <span class="brand-logo-text">01labstudio Admin</span>
+            </a>
             <div class="header-actions">
                 <a href="../index.html" target="_blank" class="btn btn-sm btn-outline">Lihat Website &rarr;</a>
                 <button type="button" id="btnLogout" class="btn btn-sm btn-logout">Logout</button>
@@ -100,6 +106,28 @@
             </div>
         </section>
 
+        <!-- Section: Kelola Tanya Jawab (FAQ) -->
+        <section class="admin-section mb-5">
+            <div class="section-header-row mb-3" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 class="admin-section-title">Kelola Tanya Jawab (FAQ)</h2>
+                    <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.25rem;">
+                        Atur pertanyaan dan jawaban umum yang tampil di halaman utama (Maks. 8 FAQ).
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnOpenFaqModal">
+                        ➕ Tambah FAQ
+                    </button>
+                </div>
+            </div>
+
+            <!-- List Kartu FAQ Admin -->
+            <div class="admin-faq-list" id="adminFaqList">
+                <div class="loading-state">Memuat data FAQ...</div>
+            </div>
+        </section>
+
         <!-- Section Tambahan: Rekap Klik Tombol (Analytics) -->
         <section class="admin-section mb-5">
             <h2 class="admin-section-title mb-3">Rekap Klik Tombol (Analytics)</h2>
@@ -146,7 +174,45 @@
         </div>
     </div>
 
+    <!-- Modal Kelola FAQ (Tambah & Edit) -->
+    <div class="modal-backdrop" id="faqModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="faqModalTitle">Tambah Pertanyaan FAQ</h3>
+                <button type="button" class="modal-close" id="btnCloseFaqModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="faqForm">
+                    <input type="hidden" id="faqId">
+
+                    <div class="form-group mb-3">
+                        <label for="faqPertanyaan">Pertanyaan <span class="text-danger">*</span></label>
+                        <input type="text" id="faqPertanyaan" class="form-control" placeholder="Contoh: Apakah pakaian thrift sudah dicuci dan bersih?" required maxlength="150">
+                        <div class="d-flex-between mt-1">
+                            <small class="text-muted">Maksimal 150 karakter (~15-20 kata).</small>
+                            <small id="faqPertanyaanCount" class="text-muted">0 / 150</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="faqJawaban">Jawaban <span class="text-danger">*</span></label>
+                        <textarea id="faqJawaban" class="form-control" rows="4" placeholder="Tuliskan jawaban yang ringkas, jelas, dan informatif..." required maxlength="500"></textarea>
+                        <div class="d-flex-between mt-1">
+                            <small class="text-muted">Maksimal 500 karakter (~50-75 kata).</small>
+                            <small id="faqJawabanCount" class="text-muted">0 / 500</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSaveFaq" class="btn btn-primary btn-block">
+                        Simpan FAQ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-client.js"></script>
     <script src="../assets/js/admin.js"></script>
 </body>

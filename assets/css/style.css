@@ -5,21 +5,30 @@
    ========================================================================== */
 
 :root {
-    --primary: #18181b;
-    --primary-hover: #09090b;
-    --accent: #2563eb;
+    /* Palet Warna Hijau Vintage / Army Thrift dari Brand 01labstudio */
+    --primary-green: #304e24;          /* Hijau forest / vintage thrift utama */
+    --primary-green-hover: #243c1b;    /* Hijau pekat untuk hover tombol */
+    --primary-green-dark: #1b2e14;     /* Hijau sangat gelap untuk header & footer */
+    --primary-green-light: #e6efe3;    /* Hijau sage lembut untuk badge & highlight */
+    --primary-green-border: #b8d2b2;   /* Border hijau lembut */
+    --accent-slate: #343653;           /* Indigo slate aksen dari artwork */
+    --accent-lavender: #868798;        /* Lavender gray aksen dari artwork */
+
+    --primary: var(--primary-green);
+    --primary-hover: var(--primary-green-hover);
+    --accent: var(--primary-green);
     --bg-main: #ffffff;
-    --bg-light: #ececec;       /* Warna abu-abu section persis sesuai wireframe */
+    --bg-light: #f2f5f0;               /* Nuansa sage lembut bersih pengganti abu-abu standar */
     --bg-card: #ffffff;
     --text-main: #18181b;
     --text-muted: #52525b;
     --border: #d4d4d8;
-    --footer-bg: #3f3f46;      /* Abu-abu gelap / charcoal footer wireframe */
-    --star-color: #18181b;     /* Bintang hitam pekat rapi sesuai wireframe */
+    --footer-bg: #1b2e14;              /* Footer hijau tua pekat harmonis */
+    --star-color: #2b4c21;             /* Bintang hijau vintage rapi */
     --shopee-color: #ee4d2d;
     --wa-color: #25d366;
-    --radius-sm: 4px;
-    --radius-md: 8px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
@@ -59,24 +68,53 @@ a {
 
 /* Header & Navigasi */
 .site-header {
-    background-color: #ffffff;
-    border-bottom: 1px solid var(--border);
+    background-color: var(--primary-green);
+    border-bottom: 2px solid var(--primary-green-dark);
     position: sticky;
     top: 0;
     z-index: 1000;
+    box-shadow: 0 2px 10px rgba(27, 46, 20, 0.15);
 }
 
 .header-container {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 65px;
+    height: 68px;
 }
 
 .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
     font-size: 1.35rem;
     font-weight: 800;
-    color: var(--primary);
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+.brand-logo-img {
+    height: 42px;
+    width: 42px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    display: block;
+    background-color: rgba(255, 255, 255, 0.08);
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.brand-logo:hover .brand-logo-img {
+    transform: scale(1.05);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.brand-logo-text {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 800;
     letter-spacing: -0.5px;
 }
 
@@ -93,20 +131,20 @@ a {
 .hamburger-bar {
     width: 22px;
     height: 2.5px;
-    background-color: var(--primary);
+    background-color: #ffffff;
     border-radius: 2px;
 }
 
 .main-nav {
     display: none;
     position: absolute;
-    top: 65px;
+    top: 68px;
     left: 0;
     right: 0;
-    background-color: #ffffff;
-    border-bottom: 1px solid var(--border);
+    background-color: var(--primary-green-dark);
+    border-bottom: 2px solid var(--primary-green);
     padding: 1.25rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
 }
 
 .main-nav.active {
@@ -123,11 +161,12 @@ a {
 .nav-list a {
     font-weight: 600;
     font-size: 0.95rem;
-    color: var(--text-muted);
+    color: rgba(255, 255, 255, 0.88);
+    transition: all 0.2s ease;
 }
 
 .nav-list a:hover {
-    color: var(--primary);
+    color: #ffffff;
 }
 
 .nav-actions {
@@ -135,7 +174,7 @@ a {
     gap: 0.5rem;
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 /* Tombol */
@@ -165,32 +204,36 @@ a {
 }
 
 .btn-primary {
-    background-color: var(--primary);
+    background-color: var(--primary-green);
     color: #ffffff;
+    box-shadow: 0 2px 6px rgba(48, 78, 36, 0.2);
 }
 
 .btn-primary:hover {
-    background-color: var(--primary-hover);
+    background-color: var(--primary-green-hover);
+    box-shadow: 0 4px 10px rgba(48, 78, 36, 0.3);
 }
 
 .btn-secondary {
     background-color: #ffffff;
-    color: var(--primary);
-    border: 1px solid var(--primary);
+    color: var(--primary-green);
+    border: 1.5px solid var(--primary-green);
 }
 
 .btn-secondary:hover {
-    background-color: #f4f4f5;
+    background-color: var(--primary-green-light);
 }
 
 .btn-outline {
     background-color: transparent;
-    color: var(--primary);
-    border: 1px solid var(--border);
+    color: var(--primary-green);
+    border: 1.5px solid var(--primary-green-border);
 }
 
 .btn-outline:hover {
-    border-color: var(--primary);
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+    color: #ffffff;
 }
 
 .btn-shopee {
@@ -198,9 +241,17 @@ a {
     color: #ffffff;
 }
 
+.btn-shopee:hover {
+    background-color: #d73211;
+}
+
 .btn-wa {
     background-color: var(--wa-color);
     color: #ffffff;
+}
+
+.btn-wa:hover {
+    background-color: #1ebc57;
 }
 
 /* Section Dasar */
@@ -215,8 +266,24 @@ a {
 .section-title {
     font-size: 1.75rem;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--text-main);
     margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    display: block;
+    width: 38px;
+    height: 3px;
+    background-color: var(--primary-green);
+    margin-top: 0.5rem;
+    border-radius: 2px;
+}
+
+.text-center .section-title::after {
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .section-header-row {
@@ -226,7 +293,7 @@ a {
     margin-bottom: 1.25rem;
 }
 
-/* Hero Section (Sesuai Sketsa Wireframe: Gambar di Kiri & Teks di Kanan) */
+/* Hero Section (Showcase Visual Brand & Teks CTA) */
 .hero-section {
     padding: 3rem 0;
 }
@@ -241,10 +308,11 @@ a {
     width: 100%;
 }
 
+/* Placeholder Gambar Kosong Sesuai Sketsa Wireframe Proposal */
 .image-wireframe-placeholder {
     width: 100%;
     aspect-ratio: 4 / 3;
-    background-color: #e5e5e5;
+    background-color: #f4f4f5;
     border: 2px dashed #a1a1aa;
     display: flex;
     flex-direction: column;
@@ -254,13 +322,36 @@ a {
     color: #71717a;
     font-weight: 600;
     font-size: 0.95rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+
+.image-wireframe-placeholder:hover {
+    border-color: #71717a;
+    background-color: #ebebeb;
 }
 
 .placeholder-icon {
     width: 52px;
     height: 52px;
-    opacity: 0.6;
+    opacity: 0.5;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--primary-green-light);
+    color: var(--primary-green);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--primary-green-border);
+    margin-bottom: 0.85rem;
+    width: fit-content;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .hero-content {
@@ -329,15 +420,15 @@ a {
     display: flex;
     align-items: flex-start;
     gap: 1.15rem;
-    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background-color 0.2s ease;
     color: inherit;
     text-decoration: none;
 }
 
 .kategori-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
-    border-color: #a1a1aa;
+    box-shadow: 0 10px 20px -3px rgba(48, 78, 36, 0.12);
+    border-color: var(--primary-green);
     background-color: #ffffff;
 }
 
@@ -352,10 +443,12 @@ a {
     justify-content: center;
     font-size: 1.5rem;
     flex-shrink: 0;
+    transition: all 0.2s ease;
 }
 
 .kategori-card:hover .kategori-icon-box {
-    background-color: #f4f4f5;
+    background-color: var(--primary-green-light);
+    border-color: var(--primary-green-border);
 }
 
 .kategori-info {
@@ -391,14 +484,22 @@ a {
     text-decoration: underline;
 }
 
-/* Section: Tentang Kami (Background Grey Sesuai Wireframe) */
+/* Section: Tentang Kami (Background Sage Bernuansa Thrift Room) */
 .section-about {
     background-color: var(--bg-light);
+    border-top: 1px solid #e1e7dc;
+    border-bottom: 1px solid #e1e7dc;
 }
 
 .about-content-box {
     max-width: 780px;
     margin: 0 auto;
+    background-color: #ffffff;
+    padding: 2.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary-green);
+    box-shadow: 0 4px 12px rgba(48, 78, 36, 0.05);
 }
 
 .about-text {
@@ -433,7 +534,7 @@ a {
 
 .filter-btn {
     padding: 0.35rem 0.75rem;
-    background: #f4f4f5;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     font-size: 0.85rem;
@@ -444,9 +545,9 @@ a {
 }
 
 .filter-btn.active, .filter-btn:hover {
-    background: var(--primary);
+    background: var(--primary-green);
     color: #ffffff;
-    border-color: var(--primary);
+    border-color: var(--primary-green);
 }
 
 .testimonials-grid {
@@ -465,6 +566,13 @@ a {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card-testimoni:hover {
+    border-color: var(--primary-green-border);
+    box-shadow: 0 8px 18px rgba(48, 78, 36, 0.09);
+    transform: translateY(-2px);
 }
 
 .card-testimoni .card-nama {
@@ -492,9 +600,10 @@ a {
     color: #a1a1aa;
 }
 
-/* Section: FAQ (Background Grey Sesuai Wireframe) */
+/* Section: FAQ (Background Sage Sesuai Wireframe) */
 .section-faq {
     background-color: var(--bg-light);
+    border-top: 1px solid #e1e7dc;
 }
 
 .faq-accordion-wrapper {
@@ -502,13 +611,20 @@ a {
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.75rem;
 }
 
 .faq-item {
-    background: transparent;
-    border-bottom: 1px solid #71717a;
-    padding-bottom: 0.75rem;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.faq-item.open {
+    border-color: var(--primary-green);
+    box-shadow: 0 4px 14px rgba(48, 78, 36, 0.08);
 }
 
 .faq-header {
@@ -518,24 +634,33 @@ a {
     cursor: pointer;
     font-weight: 700;
     font-size: 1rem;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
+    color: var(--text-main);
+    transition: color 0.2s ease;
+}
+
+.faq-item.open .faq-header {
+    color: var(--primary-green);
 }
 
 .faq-arrow {
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, color 0.2s ease;
     font-size: 0.85rem;
 }
 
 .faq-item.open .faq-arrow {
     transform: rotate(180deg);
+    color: var(--primary-green);
 }
 
 .faq-body {
     display: none;
-    padding-top: 0.5rem;
+    padding-top: 0.75rem;
     font-size: 0.95rem;
     color: #3f3f46;
     line-height: 1.6;
+    border-top: 1px dashed #e4e4e7;
+    margin-top: 0.5rem;
 }
 
 .faq-item.open .faq-body {
@@ -568,11 +693,12 @@ a {
 .btn-float-wa { background-color: var(--wa-color); }
 .btn-float-shopee { background-color: var(--shopee-color); }
 
-/* Footer (Sesuai Wireframe: Background Gelap, Teks Kiri, Ikon Kanan) */
+/* Footer (Sesuai Sketsa Wireframe: Background Gelap Harmonis, Teks Kiri, Ikon Kanan) */
 .site-footer {
     background-color: var(--footer-bg);
     color: #f4f4f5;
-    padding: 3rem 0 2rem;
+    padding: 3.5rem 0 2rem;
+    border-top: 3px solid var(--primary-green);
 }
 
 .footer-container {
@@ -582,13 +708,27 @@ a {
 }
 
 .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
     font-size: 1.35rem;
     font-weight: 800;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
+    color: #ffffff;
+}
+
+.footer-brand-img {
+    height: 38px;
+    width: 38px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    background-color: rgba(255, 255, 255, 0.08);
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .footer-desc {
-    color: #d4d4d8;
+    color: #d4ded0;
     font-size: 0.95rem;
     line-height: 1.6;
     margin-bottom: 0.85rem;
@@ -764,11 +904,33 @@ a {
         padding: 0;
         border: none;
         box-shadow: none;
+        background-color: transparent;
     }
 
     .nav-list {
         flex-direction: row;
         gap: 1.5rem;
+    }
+
+    .nav-list a {
+        color: rgba(255, 255, 255, 0.9);
+        position: relative;
+        padding-bottom: 4px;
+    }
+
+    .nav-list a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: #ffffff;
+        transition: width 0.2s ease;
+    }
+
+    .nav-list a:hover::after {
+        width: 100%;
     }
 
     .nav-actions {
