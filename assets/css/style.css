@@ -681,9 +681,36 @@ a {
 
 .star-rating-select {
     display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.9rem;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0;
+}
+
+.star-rating-select input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.star-rating-select label {
+    font-size: 2.25rem !important;
+    line-height: 1;
+    color: #d4d4d8;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.star-rating-select label:hover,
+.star-rating-select label:hover ~ label,
+.star-rating-select input[type="radio"]:checked ~ label {
+    color: #f59e0b;
+}
+
+.star-rating-select label:hover {
+    transform: scale(1.1);
 }
 
 .privacy-note {
