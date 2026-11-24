@@ -358,23 +358,29 @@ img {
 }
 
 .filter-btn {
-    padding: 8px 16px;
-    border-radius: 999px;
-    border: 1.5px solid var(--border-light);
-    background-color: var(--bg-white);
-    color: var(--text-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 22px;
+    border-radius: 25px;
+    border: 2px solid var(--text-black);
+    background-color: transparent;
+    color: var(--text-black);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.08px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .filter-btn.active,
 .filter-btn:hover {
     background-color: var(--text-black);
     border-color: var(--text-black);
-    color: var(--bg-white);
+    color: #e5e5e5;
 }
 
 .testimonials-grid {
@@ -543,6 +549,17 @@ img {
     font-weight: 600;
     line-height: 24px;
     color: var(--bg-white);
+}
+
+.footer-address-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bg-white);
+}
+
+.footer-pin-icon {
+    flex-shrink: 0;
 }
 
 .footer-address {

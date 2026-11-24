@@ -27,10 +27,10 @@
     <!-- Supabase JS CDN (Otomatis fallback ke LocalStorage bila offline) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
+<body id="top">
 
     <!-- Sticky Dark Navbar -->
-    <header class="site-header" id="top">
+    <header class="site-header">
         <div class="nav-container">
             <a href="#top" class="brand-logo" aria-label="01labstudio Home">
                 <img src="assets/logo/01labstudio.svg" alt="01labstudio" class="brand-logo-img">
@@ -248,14 +248,17 @@
                 <p class="footer-desc">
                     Toko pakaian thrift terkurasi (Est. 2019) di GKB Gresik. Menghadirkan streetwear vintage pilihan siap pakai dan koleksi parfum preloved original.
                 </p>
-                <p class="footer-address" id="footerAlamat">📍 Jl. Tanjung Hulu II No.13 GKB Gresik</p>
+                <div class="footer-address-row">
+                    <svg class="footer-pin-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <p class="footer-address" id="footerAlamat">Jl. Tanjung Hulu II No.13 GKB Gresik</p>
+                </div>
             </div>
 
             <div class="footer-bottom">
-                <div class="footer-meta">
-                    <p class="footer-copy">&copy; 2026 01labstudio. Proyek Akhir Pemrograman Web Kelompok 5.</p>
-                    <p class="admin-entry"><a href="admin/login.html">🔐 Login Admin Mitra</a></p>
-                </div>
+                <p class="footer-copy">&copy; 2026 01labstudio. Proyek Akhir Pemrograman Web Kelompok 5.</p>
 
                 <div class="footer-social-icons">
                     <a href="https://shopee.co.id/01labstudio" id="footerShopeeBtn" target="_blank" rel="noopener noreferrer" class="social-icon-btn track-btn" data-target="shopee" title="Shopee 01labstudio">
@@ -272,6 +275,8 @@
                     </a>
                 </div>
             </div>
+
+            <!-- <p class="admin-entry"><a href="admin/login.html">🔐 Login Admin Mitra</a></p> -->
         </div>
     </footer>
 
