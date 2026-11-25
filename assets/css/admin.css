@@ -1,325 +1,491 @@
 /* ==========================================================================
-   01labstudio - Admin Stylesheet (Desain Sederhana Sesuai Wireframe DOCX)
-   Proyek Akhir Pemrograman Web (M) - Kelompok 5
+   01labstudio — Admin Dashboard & Login Stylesheet (Desktop & Mobile)
+   Matches Landing Page Design System (#262626, #f5f5f5, #ffffff, #000000)
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. Wireframe Admin Login
-   -------------------------------------------------------------------------- */
+.wireframe-admin-body,
 .wireframe-login-body {
-    background-color: #d4d4d8; /* Background canvas abu-abu sesuai wireframe */
+    background-color: var(--bg-neutral);
+    color: var(--text-black);
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
 }
 
+/* ==========================================================================
+   Admin Header (Sticky Dark #262626)
+   ========================================================================== */
+.admin-top-header,
 .wireframe-header {
-    background: transparent;
-    padding: 1.5rem 0;
-}
-
-.wireframe-header .brand-logo {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: #000000;
-}
-
-.login-center-wrapper {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-}
-
-.wireframe-login-card {
-    background-color: #ffffff;
-    width: 100%;
-    max-width: 440px;
-    padding: 2.5rem 2rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    border: 1px solid #e4e4e7;
-}
-
-.login-title {
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: #000000;
-    margin-bottom: 1.75rem;
-}
-
-.wireframe-login-card label {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #18181b;
-    margin-bottom: 0.35rem;
-}
-
-.wireframe-login-card .form-control {
-    background-color: #e4e4e7;
-    border: none;
-    border-radius: 0;
-    padding: 0.75rem 1rem;
-    font-size: 0.95rem;
-    color: #27272a;
-}
-
-.wireframe-login-card .form-control::placeholder {
-    color: #a1a1aa;
-}
-
-.wireframe-login-card .form-control:focus {
-    background-color: #ffffff;
-    border: 1px solid #71717a;
-    box-shadow: none;
-}
-
-.btn-wireframe-login {
-    background-color: #71717a; /* Tombol abu-abu solid sesuai wireframe */
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.5px;
-    padding: 0.85rem;
-    border-radius: 0;
-    margin-top: 1rem;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-wireframe-login:hover {
-    background-color: #52525b;
-}
-
-/* --------------------------------------------------------------------------
-   2. Wireframe Admin Dashboard & Sections
-   -------------------------------------------------------------------------- */
-.wireframe-admin-body {
-    background-color: #f4f4f5;
-    min-height: 100vh;
-}
-
-.admin-top-header {
-    background-color: #ffffff;
-    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: 100;
+    background-color: var(--bg-dark);
+    padding: 16px 24px;
 }
 
-.admin-top-header .header-container {
+.admin-header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    height: 65px;
+    justify-content: space-between;
+    gap: 16px;
 }
 
 .header-actions {
     display: flex;
-    gap: 0.75rem;
     align-items: center;
+    gap: 10px;
 }
 
-.btn-logout {
-    background-color: #ef4444;
-    color: #ffffff;
-    border-radius: var(--radius-sm);
+.btn-admin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 
-.btn-logout:hover {
+.icon-inline {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    display: block;
+}
+
+.icon-white {
+    filter: brightness(0) invert(1);
+}
+
+.btn-admin:hover {
+    opacity: 0.88;
+}
+
+.btn-admin-outline-light {
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, 0.45);
+    color: var(--bg-white);
+}
+
+.btn-admin-logout {
     background-color: #dc2626;
+    color: var(--bg-white);
 }
 
+/* ==========================================================================
+   Main Admin Container & Sections
+   ========================================================================== */
 .admin-main-container {
-    padding-top: 2.5rem;
-    padding-bottom: 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+}
+
+.admin-section {
+    margin-bottom: 40px;
 }
 
 .admin-section-title {
-    font-size: 1.75rem;
+    font-size: 28px;
     font-weight: 800;
-    color: #18181b;
+    line-height: 1.2;
+    color: var(--text-black);
 }
 
-/* Tab filter status ulasan */
+.section-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+/* Filter Tabs (Matches Landing Page Pill Buttons) */
 .filter-status-buttons {
     display: flex;
-    gap: 0.4rem;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .tab-btn {
-    padding: 0.35rem 0.75rem;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: 25px;
+    border: 2px solid var(--text-black);
+    background-color: transparent;
+    color: var(--text-black);
+    font-family: var(--font-sans);
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    font-family: inherit;
+    transition: all 0.15s ease;
 }
 
-.tab-btn.active, .tab-btn:hover {
-    background-color: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
+.tab-btn.active,
+.tab-btn:hover {
+    background-color: var(--text-black);
+    color: #e5e5e5;
 }
 
-/* Grid Kartu Testimoni Admin (Sesuai Wireframe) */
+/* ==========================================================================
+   Testimonial Moderation Table
+   ========================================================================== */
 .admin-testimoni-cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    display: block;
 }
 
-@media (min-width: 768px) {
-    .admin-testimoni-cards {
-        grid-template-columns: repeat(3, 1fr);
-    }
+.admin-table-wrap {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
-.admin-review-card {
-    background: #ffffff;
-    border: 1px solid var(--border);
-    padding: 1.5rem;
-    border-radius: var(--radius-sm);
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 640px;
+}
+
+.admin-table th {
+    background-color: var(--bg-neutral);
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.admin-table td {
+    padding: 16px 18px;
+    font-size: 14px;
+    color: var(--text-dark);
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+    background-color: #fafafa;
+}
+
+.td-nama {
+    font-weight: 700;
+    color: var(--text-black);
+    white-space: nowrap;
+}
+
+.td-rating {
+    white-space: nowrap;
+}
+
+.td-isi {
+    max-width: 380px;
+    line-height: 1.5;
+}
+
+.td-actions {
+    white-space: nowrap;
+}
+
+.action-icon-buttons {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.admin-table-empty {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.admin-testimoni-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    gap: 14px;
 }
 
-.admin-review-card .card-nama {
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-}
-
-.admin-review-card .card-stars {
-    font-size: 1.15rem;
-    color: var(--star-color);
-    letter-spacing: 2px;
-    margin-bottom: 0.75rem;
-}
-
-.admin-review-card .card-isi {
-    font-size: 0.95rem;
-    color: #3f3f46;
-    line-height: 1.6;
-    margin-bottom: 1.25rem;
-}
-
-/* Bar Aksi Bawah Kartu Sesuai Wireframe: Edit ✏️ & Trash 🗑️ */
-.admin-card-actions {
+.admin-testimoni-header {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.admin-testimoni-author {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-black);
+}
+
+.admin-testimoni-date {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.admin-testimoni-body {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-dark);
+}
+
+.admin-testimoni-actions {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    padding-top: 0.75rem;
-    border-top: 1px solid #f4f4f5;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
 }
 
 .status-badge {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.2rem 0.5rem;
+    display: inline-block;
+    padding: 4px 12px;
     border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-.status-disetujui { background: #dcfce7; color: #15803d; }
-.status-menunggu { background: #fef3c7; color: #b45309; }
-.status-ditolak { background: #fee2e2; color: #b91c1c; }
+.status-menunggu {
+    background-color: #fef3c7;
+    color: #92400e;
+}
 
-.action-icon-buttons {
+.status-disetujui {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-ditolak {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.action-btn-group {
     display: flex;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
-.btn-icon {
-    background: none;
-    border: 1px solid #e4e4e7;
-    border-radius: var(--radius-sm);
-    padding: 0.4rem 0.6rem;
-    font-size: 1rem;
+.btn-icon-action {
+    padding: 6px 14px;
+    border-radius: 25px;
+    border: 1.5px solid var(--border-light);
+    background-color: var(--bg-white);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.15s ease;
 }
 
-.btn-icon:hover {
-    background: #f4f4f5;
-    border-color: #a1a1aa;
+.btn-icon-action:hover {
+    border-color: var(--text-black);
+    background-color: var(--bg-neutral);
 }
 
 .btn-icon-delete:hover {
-    background: #fee2e2;
-    border-color: #f87171;
+    border-color: #dc2626;
+    background-color: #fee2e2;
+    color: #991b1b;
 }
 
-/* --------------------------------------------------------------------------
-   3. Wireframe Section Kontak
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Contact & About Cards
+   ========================================================================== */
 .wireframe-contact-card {
-    background: #ffffff;
-    border: 1px solid var(--border);
-    padding: 2rem;
-    border-radius: var(--radius-sm);
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 28px;
 }
 
 .contact-inputs-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
 
-@media (min-width: 768px) {
-    .contact-inputs-grid {
-        grid-template-columns: 1fr 1fr;
-    }
+.mt-3 { margin-top: 16px; }
+.mt-4 { margin-top: 24px; }
+.mb-3 { margin-bottom: 16px; }
+.mb-4 { margin-bottom: 24px; }
+.mb-5 { margin-bottom: 40px; }
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 25px;
+    border: none;
+    background-color: var(--text-black);
+    color: #e5e5e5;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
 }
 
-.wireframe-contact-card label {
-    font-size: 0.95rem;
-    color: #18181b;
-    margin-bottom: 0.35rem;
+.btn-primary:hover {
+    opacity: 0.88;
 }
 
-.wireframe-contact-card .form-control {
-    background-color: #f4f4f5;
-    border: 1px solid #e4e4e7;
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 1rem;
-}
-
-.wireframe-contact-card .form-control:focus {
-    background-color: #ffffff;
-    border-color: var(--primary);
-}
-
-/* --------------------------------------------------------------------------
-   4. Analytics Grid
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   Analytics Stat Grid
+   ========================================================================== */
 .analytics-stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .stat-card {
-    background: #ffffff;
-    border: 1px solid var(--border);
-    padding: 1.5rem;
-    border-radius: var(--radius-sm);
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
+    gap: 6px;
 }
 
 .stat-label {
-    font-size: 0.85rem;
+    font-size: 14px;
     font-weight: 600;
-    color: #71717a;
-    margin-bottom: 0.35rem;
+    color: var(--text-muted);
 }
 
 .stat-val {
-    font-size: 2rem;
+    font-size: 36px;
     font-weight: 800;
-    color: #18181b;
+    color: var(--text-black);
+    line-height: 1.1;
+}
+
+/* ==========================================================================
+   Login Page
+   ========================================================================== */
+.login-center-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 76px);
+    padding: 24px;
+}
+
+.wireframe-login-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.btn-wireframe-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 25px;
+    border: none;
+    background-color: var(--text-black);
+    color: #e5e5e5;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btn-wireframe-login:hover {
+    opacity: 0.88;
+}
+
+.login-help {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* ==========================================================================
+   Responsive (Mobile <= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .admin-top-header,
+    .wireframe-header {
+        padding: 14px 16px;
+    }
+
+    .brand-logo-img {
+        height: 36px;
+    }
+
+    .btn-admin {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    .admin-main-container {
+        padding: 24px 16px 48px;
+    }
+
+    .admin-section-title {
+        font-size: 24px;
+    }
+
+    .admin-testimoni-cards,
+    .contact-inputs-grid,
+    .analytics-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wireframe-contact-card,
+    .wireframe-login-card {
+        padding: 20px;
+    }
+
+    .btn-primary {
+        width: 100%;
+    }
 }

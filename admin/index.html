@@ -19,13 +19,18 @@
 </head>
 <body class="wireframe-admin-body">
 
-    <!-- Header Sesuai Wireframe -->
+    <!-- Header -->
     <header class="admin-top-header">
-        <div class="container header-container">
-            <a href="index.html" class="brand-logo">01labstudio</a>
+        <div class="admin-header-inner">
+            <a href="index.html" class="brand-logo" aria-label="01labstudio Admin">
+                <img src="../assets/icons/01labstudio.svg" alt="01labstudio" class="brand-logo-img">
+            </a>
             <div class="header-actions">
-                <a href="../index.html" target="_blank" class="btn btn-sm btn-outline">Lihat Website &rarr;</a>
-                <button type="button" id="btnLogout" class="btn btn-sm btn-logout">Logout</button>
+                <a href="../index.html" target="_blank" class="btn-admin btn-admin-outline-light">
+                    <span>Lihat Website</span>
+                    <img src="../assets/icons/arrow_up_right.svg" alt="" class="icon-inline icon-white" aria-hidden="true">
+                </a>
+                <button type="button" id="btnLogout" class="btn-admin btn-admin-logout">Logout</button>
             </div>
         </div>
     </header>
@@ -40,8 +45,8 @@
                 <h2 class="admin-section-title">Testimoni</h2>
                 <div class="filter-status-buttons">
                     <button type="button" class="tab-btn active" data-filter="all">Semua</button>
-                    <button type="button" class="tab-btn" data-filter="menunggu">⏳ Menunggu</button>
-                    <button type="button" class="tab-btn" data-filter="disetujui">✅ Disetujui</button>
+                    <button type="button" class="tab-btn" data-filter="menunggu">Menunggu</button>
+                    <button type="button" class="tab-btn" data-filter="disetujui">Disetujui</button>
                 </div>
             </div>
 
@@ -136,9 +141,9 @@
                 <div class="form-group mb-3">
                     <label>Status Moderasi</label>
                     <select id="editStatus" class="form-control">
-                        <option value="disetujui">✅ Disetujui (Tampil di Website)</option>
-                        <option value="menunggu">⏳ Menunggu</option>
-                        <option value="ditolak">❌ Ditolak</option>
+                        <option value="disetujui">Disetujui</option>
+                        <option value="menunggu">Menunggu</option>
+                        <option value="ditolak">Ditolak</option>
                     </select>
                 </div>
                 <button type="button" id="btnSaveStatus" class="btn btn-primary btn-block">Simpan Status</button>

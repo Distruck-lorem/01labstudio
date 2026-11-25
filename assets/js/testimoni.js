@@ -196,7 +196,9 @@ function renderTestimonialsList() {
 
 function renderStars(rating) {
     const r = Math.max(1, Math.min(5, parseInt(rating, 10)));
-    return '★'.repeat(r) + '☆'.repeat(5 - r);
+    const filled = '<img src="assets/icons/star_filled.svg" alt="★" class="star-icon star-icon-filled">';
+    const empty = '<img src="assets/icons/star.svg" alt="☆" class="star-icon star-icon-empty">';
+    return filled.repeat(r) + empty.repeat(5 - r);
 }
 
 function formatDate(isoStr) {

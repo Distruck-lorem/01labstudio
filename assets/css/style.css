@@ -420,9 +420,23 @@ img {
 }
 
 .card-stars {
-    font-size: 16px;
-    letter-spacing: 2px;
-    color: #f59e0b;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.star-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.star-icon-filled {
+    filter: brightness(0) saturate(100%) invert(67%) sepia(87%) saturate(1352%) hue-rotate(359deg) brightness(101%) contrast(96%);
+}
+
+.star-icon-empty {
+    opacity: 0.25;
 }
 
 .card-isi {
@@ -764,18 +778,26 @@ img {
 }
 
 .star-rating-select label {
-    font-size: 2.25rem;
-    line-height: 1;
-    color: #d4d4d8;
+    display: inline-flex;
+    align-items: center;
     cursor: pointer;
     user-select: none;
-    transition: color 0.15s ease, transform 0.15s ease;
+    transition: transform 0.15s ease;
 }
 
-.star-rating-select label:hover,
-.star-rating-select label:hover ~ label,
-.star-rating-select input[type="radio"]:checked ~ label {
-    color: #f59e0b;
+.star-select-icon {
+    width: 34px;
+    height: 34px;
+    display: block;
+    opacity: 0.25;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.star-rating-select label:hover .star-select-icon,
+.star-rating-select label:hover ~ label .star-select-icon,
+.star-rating-select input[type="radio"]:checked ~ label .star-select-icon {
+    opacity: 1;
+    filter: brightness(0) saturate(100%) invert(67%) sepia(87%) saturate(1352%) hue-rotate(359deg) brightness(101%) contrast(96%);
 }
 
 .star-rating-select label:hover {

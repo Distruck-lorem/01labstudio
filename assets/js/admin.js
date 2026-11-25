@@ -85,28 +85,49 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
 
         if (filtered.length === 0) {
-            container.innerHTML = '<p class="text-muted text-center py-4" style="grid-column: 1 / -1;">Tidak ada data testimoni untuk filter ini.</p>';
+            container.innerHTML = '<div class="admin-table-empty">Tidak ada data testimoni untuk filter ini.</div>';
             return;
         }
 
-        container.innerHTML = filtered.map(item => `
-            <div class="admin-review-card">
-                <div>
-                    <h3 class="card-nama">${escapeHtml(item.nama)}</h3>
-                    <div class="card-stars">${renderStars(item.rating)}</div>
-                    <p class="card-isi">“${escapeHtml(item.isi)}”</p>
-                </div>
-                <div class="admin-card-actions">
-                    <span class="status-badge status-${item.status}">
-                        ${item.status === 'disetujui' ? '✅ Disetujui' : (item.status === 'menunggu' ? '⏳ Menunggu' : '❌ Ditolak')}
-                    </span>
-                    <div class="action-icon-buttons">
-                        <button type="button" class="btn-icon btn-icon-edit" data-id="${item.testimonial_id}" data-nama="${escapeHtml(item.nama)}" data-status="${item.status}" title="Ubah Status">✏️</button>
-                        <button type="button" class="btn-icon btn-icon-delete" data-id="${item.testimonial_id}" title="Hapus">🗑️</button>
-                    </div>
-                </div>
+        container.innerHTML = `
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Rating</th>
+                            <th>Ulasan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(item => `
+                            <tr>
+                                <td class="td-nama">${escapeHtml(item.nama)}</td>
+                                <td class="td-rating"><span class="card-stars">${renderStars(item.rating)}</span></td>
+                                <td class="td-isi">${item.isi ? escapeHtml(item.isi) : '<span class="text-muted">-</span>'}</td>
+                                <td>
+                                    <span class="status-badge status-${item.status}">
+                                        ${item.status === 'disetujui' ? 'Disetujui' : (item.status === 'menunggu' ? 'Menunggu' : 'Ditolak')}
+                                    </span>
+                                </td>
+                                <td class="td-actions">
+                                    <div class="action-icon-buttons">
+                                        <button type="button" class="btn-icon-action btn-icon-edit" data-id="${item.testimonial_id}" data-nama="${escapeHtml(item.nama)}" data-status="${item.status}" title="Ubah Status">
+                                            <img src="../assets/icons/pencil.svg" alt="Edit" class="icon-inline">
+                                        </button>
+                                        <button type="button" class="btn-icon-action btn-icon-delete" data-id="${item.testimonial_id}" title="Hapus">
+                                            <img src="../assets/icons/trash.svg" alt="Hapus" class="icon-inline">
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
             </div>
-        `).join('');
+        `;
 
         // Event listener Edit Icon ✏️
         container.querySelectorAll('.btn-icon-edit').forEach(btn => {
@@ -242,7 +263,9 @@ document.addEventListener('DOMContentLoaded', async function() {
 
 function renderStars(rating) {
     const r = Math.max(1, Math.min(5, parseInt(rating, 10)));
-    return '★'.repeat(r) + '☆'.repeat(5 - r);
+    const filled = '<img src="../assets/icons/star_filled.svg" alt="★" class="star-icon star-icon-filled">';
+    const empty = '<img src="../assets/icons/star.svg" alt="☆" class="star-icon star-icon-empty">';
+    return filled.repeat(r) + empty.repeat(5 - r);
 }
 
 function escapeHtml(str) {
