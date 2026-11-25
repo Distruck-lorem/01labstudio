@@ -34,7 +34,7 @@
 
 ## 🏬 Latar Belakang & Profil Mitra
 
-**01labstudio** adalah unit usaha mikro (UMKM) yang berdiri sejak tahun 2019 di Kawasan Gresik Kota Baru (GKB), berfokus pada kurasi pakaian vintage, streetwear preloved siap pakai (*deep sanitized laundry*), serta parfum preloved original hasil kolaborasi bersama `@sotdna.id`.
+**01labstudio** adalah unit usaha mikro (UMKM) yang berdiri sejak tahun 2019 di Kawasan Gresik Kota Baru (GKB), berfokus pada kurasi pakaian vintage dan streetwear preloved siap pakai (*deep sanitized laundry*).
 
 ### Informasi Mitra:
 - **Nama Usaha:** 01labstudio (Est. 2019)
@@ -42,8 +42,8 @@
 - **Lokasi Studio:** Jl. Tanjung Hulu II No.13 GKB, Manyar, Gresik, Jawa Timur
 - **Kanal Penjualan Utama:**
   - 🛍️ **Shopee Official:** [01labstudio](https://shopee.co.id/01labstudio)
-  - 💬 **WhatsApp Atelier:** [+62 823-3296-6651](https://wa.me/6282332966651)
-  - 📸 **Instagram:** [@01labstudio](https://instagram.com/01labstudio) & [@sotdna.id](https://instagram.com/sotdna.id)
+  - 💬 **WhatsApp Admin:** [+62 823-3296-6651](https://wa.me/6282332966651)
+  - 📸 **Instagram:** [@01labstudio](https://instagram.com/01labstudio)
 
 ---
 

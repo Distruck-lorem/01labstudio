@@ -489,3 +489,47 @@
         width: 100%;
     }
 }
+
+/* --------------------------------------------------------------------------
+   5. Admin FAQ Section
+   -------------------------------------------------------------------------- */
+.admin-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.admin-faq-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.admin-faq-content {
+    flex: 1;
+}
+
+.admin-faq-q {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #18181b;
+    margin-bottom: 0.5rem;
+}
+
+.admin-faq-a {
+    font-size: 0.95rem;
+    color: #52525b;
+    line-height: 1.6;
+}
+
+.admin-faq-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}

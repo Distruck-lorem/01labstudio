@@ -34,7 +34,7 @@ if (isSupabaseConfigured) {
 // Data Awal Fallback (Untuk demonstrasi instan saat Supabase belum disetup)
 // ============================================================================
 const DEFAULT_CONTENTS = {
-    tentang_kami: "01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved) dan parfum preloved original. Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.",
+    tentang_kami: "01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved). Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.",
     link_whatsapp: "https://wa.me/6282332966651",
     link_instagram: "https://instagram.com/01labstudio",
     link_shopee: "https://shopee.co.id/01labstudio",
@@ -45,13 +45,13 @@ const DEFAULT_FAQS = [
     { faq_id: 1, pertanyaan: "Apakah pakaian thrift sudah dicuci dan bersih?", jawaban: "Semua pakaian di 01labstudio telah melalui proses deep laundry dan sortir ketat, terjamin wangi serta siap langsung dipakai.", urutan: 1 },
     { faq_id: 2, pertanyaan: "Bagaimana cara memesan barang di 01labstudio?", jawaban: "Pemesanan dapat langsung dilakukan via Shopee resmi kami untuk perlindungan transaksi & gratis ongkir, atau chat langsung via WhatsApp admin.", urutan: 2 },
     { faq_id: 3, pertanyaan: "Apakah ada kebijakan retur atau penukaran?", jawaban: "Karena setiap pakaian thrift adalah koleksi kurasi tunggal (1 pcs per model), pastikan membaca panduan ukuran panjang × lebar pada deskripsi sebelum checkout.", urutan: 3 },
-    { faq_id: 4, pertanyaan: "Apa itu produk parfum preloved?", jawaban: "Koleksi botol wewangian original preloved terkurasi hasil kolaborasi bersama partner @sotdna.id dengan kondisi transparan.", urutan: 4 }
+    { faq_id: 4, pertanyaan: "Apakah ada update rilisan drop pakaian baru?", jawaban: "Ya, koleksi pakaian thrift dan streetwear vintage pilihan di-update secara berkala di Shopee dan diumumkan melalui akun media sosial resmi 01labstudio.", urutan: 4 }
 ];
 
 const DEFAULT_TESTIMONIALS = [
     { testimonial_id: 1, nama: "Rian K.", rating: 5, isi: "Kondisi hoodie Undefeated-nya mantap banget! Masih pekat dan wanginya enak pas unboxing paket.", status: "disetujui", dibuat_pada: new Date(Date.now() - 3 * 86400000).toISOString() },
     { testimonial_id: 2, nama: "Dimas", rating: 5, isi: "Udah langganan dari 2021. Kurasi barang 01labstudio gapernah gagal, jahitan dan sablon masih aman banget.", status: "disetujui", dibuat_pada: new Date(Date.now() - 2 * 86400000).toISOString() },
-    { testimonial_id: 3, nama: "Salsabila M.", rating: 5, isi: "Beli parfum preloved kolab sotdna.id, aromanya original dan tahan seharian. Bakal repeat order!", status: "disetujui", dibuat_pada: new Date(Date.now() - 86400000).toISOString() },
+    { testimonial_id: 3, nama: "Salsabila M.", rating: 5, isi: "Sweatshirt vintage yang dibeli bahannya tebal, nyaman, dan harum banget saat unboxing. Recommended!", status: "disetujui", dibuat_pada: new Date(Date.now() - 86400000).toISOString() },
     { testimonial_id: 4, nama: "Fajar P.", rating: 4, isi: "Pengiriman via Shopee cepat, ukurannya pas sesuai deskripsi PxL.", status: "disetujui", dibuat_pada: new Date().toISOString() },
     { testimonial_id: 5, nama: "Anonim", rating: 5, isi: "Pelayanan via WhatsApp ramah banget waktu tanya detail kondisi barang. Ulasan ini menunggu moderasi admin.", status: "menunggu", dibuat_pada: new Date().toISOString() }
 ];
@@ -191,6 +191,77 @@ window.DB = {
             if (!error && data) return data;
         }
         return JSON.parse(localStorage.getItem('01_faqs')) || DEFAULT_FAQS;
+    },
+
+    // 7a. Tambah FAQ Baru (Admin)
+    async addFaq(pertanyaan, jawaban) {
+        const faqs = await this.getFaqs();
+        const urutan = faqs.length + 1;
+        const newRecord = {
+            pertanyaan: pertanyaan.trim(),
+            jawaban: jawaban.trim(),
+            urutan: urutan
+        };
+
+        if (sbClient) {
+            const { data, error } = await sbClient.from('faqs').insert([newRecord]).select();
+            if (error) {
+                console.error('Supabase add FAQ error:', error);
+                throw error;
+            }
+            return data[0];
+        }
+
+        const list = JSON.parse(localStorage.getItem('01_faqs')) || DEFAULT_FAQS;
+        newRecord.faq_id = Date.now();
+        list.push(newRecord);
+        localStorage.setItem('01_faqs', JSON.stringify(list));
+        return newRecord;
+    },
+
+    // 7b. Update FAQ (Admin)
+    async updateFaq(id, pertanyaan, jawaban) {
+        if (sbClient) {
+            const { error } = await sbClient
+                .from('faqs')
+                .update({ 
+                    pertanyaan: pertanyaan.trim(), 
+                    jawaban: jawaban.trim() 
+                })
+                .eq('faq_id', id);
+            if (error) {
+                console.error('Supabase update FAQ error:', error);
+                throw error;
+            }
+        }
+
+        const list = JSON.parse(localStorage.getItem('01_faqs')) || DEFAULT_FAQS;
+        const target = list.find(item => item.faq_id == id);
+        if (target) {
+            target.pertanyaan = pertanyaan.trim();
+            target.jawaban = jawaban.trim();
+            localStorage.setItem('01_faqs', JSON.stringify(list));
+        }
+        return true;
+    },
+
+    // 7c. Hapus FAQ (Admin)
+    async deleteFaq(id) {
+        if (sbClient) {
+            const { error } = await sbClient
+                .from('faqs')
+                .delete()
+                .eq('faq_id', id);
+            if (error) {
+                console.error('Supabase delete FAQ error:', error);
+                throw error;
+            }
+        }
+
+        let list = JSON.parse(localStorage.getItem('01_faqs')) || DEFAULT_FAQS;
+        list = list.filter(item => item.faq_id != id);
+        localStorage.setItem('01_faqs', JSON.stringify(list));
+        return true;
     },
 
     // 8. Catat Rekap Klik Tombol (Analytics ramah privasi, tanpa IP)
