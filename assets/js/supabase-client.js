@@ -88,6 +88,8 @@ window.DB = {
             if (!error && data) {
                 const map = {};
                 data.forEach(item => { map[item.content_id] = item.isi; });
+                // Cache otomatis data terbaru ke LocalStorage untuk fallback offline
+                localStorage.setItem('01_contents', JSON.stringify(map));
                 return map;
             }
         }
@@ -188,7 +190,11 @@ window.DB = {
     async getFaqs() {
         if (sbClient) {
             const { data, error } = await sbClient.from('faqs').select('*').order('urutan', { ascending: true });
-            if (!error && data) return data;
+            if (!error && data) {
+                // Cache otomatis daftar FAQ terbaru ke LocalStorage untuk fallback offline
+                localStorage.setItem('01_faqs', JSON.stringify(data));
+                return data;
+            }
         }
         return JSON.parse(localStorage.getItem('01_faqs')) || DEFAULT_FAQS;
     },
