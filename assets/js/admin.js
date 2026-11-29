@@ -216,11 +216,32 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Submit Form Tentang Kami
     const aboutForm = document.getElementById('aboutForm');
+    const btnSaveAbout = document.getElementById('btnSaveAbout');
     if (aboutForm) {
         aboutForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            await window.DB.updateContent('tentang_kami', inputAbout.value.trim());
-            showAlert('success', 'Teks Tentang Kami berhasil diperbarui!');
+            const textVal = inputAbout ? inputAbout.value.trim() : '';
+            if (!textVal) {
+                showAlert('danger', 'Teks Tentang Kami tidak boleh kosong!');
+                return;
+            }
+
+            if (btnSaveAbout) {
+                btnSaveAbout.disabled = true;
+                btnSaveAbout.textContent = 'Menyimpan...';
+            }
+
+            try {
+                await window.DB.updateContent('tentang_kami', textVal);
+                showAlert('success', 'Teks Tentang Kami berhasil diperbarui!');
+            } catch (err) {
+                showAlert('danger', 'Gagal memperbarui teks Tentang Kami.');
+            } finally {
+                if (btnSaveAbout) {
+                    btnSaveAbout.disabled = false;
+                    btnSaveAbout.textContent = 'Simpan Teks Tentang Kami';
+                }
+            }
         });
     }
 

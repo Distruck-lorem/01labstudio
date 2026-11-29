@@ -93,11 +93,16 @@
 
         <!-- Section Tambahan: Edit Teks Tentang Kami -->
         <section class="admin-section mb-5">
-            <h2 class="admin-section-title mb-3">Teks "Tentang Kami"</h2>
+            <h2 class="admin-section-title mb-1">Teks "Tentang Kami"</h2>
+            <p class="text-muted mb-3" style="font-size: 0.9rem;">
+                Perbarui narasi profil dan cerita usaha 01labstudio yang tampil pada section "Tentang Kami" di landing page.
+            </p>
             <div class="wireframe-contact-card">
                 <form id="aboutForm">
                     <div class="form-group">
-                        <textarea id="inputTentangKami" class="form-control" rows="4" placeholder="Tuliskan cerita usaha..."></textarea>
+                        <label for="inputTentangKami"><strong>Narasi Profil Usaha</strong></label>
+                        <textarea id="inputTentangKami" class="form-control" rows="5" placeholder="Tuliskan cerita usaha 01labstudio..."></textarea>
+                        <small class="text-muted mt-1" style="display: block; font-size: 0.82rem;">Teks ini langsung tersinkronisasi dan tampil di halaman utama pengunjung.</small>
                     </div>
                     <div class="mt-3">
                         <button type="submit" id="btnSaveAbout" class="btn btn-primary">

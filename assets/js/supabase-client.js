@@ -34,7 +34,7 @@ if (isSupabaseConfigured) {
 // Data Awal Fallback (Untuk demonstrasi instan saat Supabase belum disetup)
 // ============================================================================
 const DEFAULT_CONTENTS = {
-    tentang_kami: "01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved). Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.",
+    tentang_kami: "01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved) dan parfum preloved original. Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.",
     link_whatsapp: "https://wa.me/6282332966651",
     link_instagram: "https://instagram.com/01labstudio",
     link_shopee: "https://shopee.co.id/01labstudio",

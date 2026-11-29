@@ -706,6 +706,15 @@ img {
     font-size: 14px;
 }
 
+textarea.form-control,
+textarea {
+    resize: vertical;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
 .form-control.is-invalid {
     border-color: #dc2626;
 }
