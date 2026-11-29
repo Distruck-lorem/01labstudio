@@ -419,15 +419,19 @@ document.addEventListener('DOMContentLoaded', async function() {
                     <h3 class="admin-faq-q">${idx + 1}. ${escapeHtml(item.pertanyaan)}</h3>
                     <p class="admin-faq-a">${escapeHtml(item.jawaban)}</p>
                 </div>
-                <div class="admin-faq-actions">
-                    <button type="button" class="btn-icon btn-faq-edit" 
+                <div class="action-btn-group admin-faq-actions">
+                    <button type="button" class="btn-icon-action btn-faq-edit" 
                         data-id="${item.faq_id}" 
                         data-q="${escapeHtml(item.pertanyaan)}" 
                         data-a="${escapeHtml(item.jawaban)}" 
-                        title="Edit FAQ">✏️</button>
-                    <button type="button" class="btn-icon btn-icon-delete btn-faq-delete" 
+                        title="Edit FAQ">
+                        <img src="../assets/icons/pencil.svg" alt="Edit" class="icon-inline">
+                    </button>
+                    <button type="button" class="btn-icon-action btn-icon-delete btn-faq-delete" 
                         data-id="${item.faq_id}" 
-                        title="Hapus FAQ">🗑️</button>
+                        title="Hapus FAQ">
+                        <img src="../assets/icons/trash.svg" alt="Hapus" class="icon-inline">
+                    </button>
                 </div>
             </div>
         `).join('');

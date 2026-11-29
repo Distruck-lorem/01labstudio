@@ -295,6 +295,9 @@
 }
 
 .btn-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 6px 14px;
     border-radius: 25px;
     border: 1.5px solid var(--border-light);
