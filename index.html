@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
-    <title>01labstudio | Curated Apparel & Preloved</title>
-    
+    <title>01labstudio | Preloved Curated Apparel</title>
+
     <!-- SEO Dasar -->
     <meta name="description" content="Website profil resmi 01labstudio. Pakaian thrift vintage dan streetwear terkurasi, bersih, dan siap pakai di Gresik.">
     <meta name="keywords" content="01labstudio, thrift gresik, vintage apparel, preloved clothing, curated thrift">
     <meta name="author" content="01labstudio">
 
-    <!-- Open Graph (Preview Sosial Media) -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="01labstudio - Curated Apparel & Preloved">
-    <meta property="og:description" content="Toko pakaian thrift dan streetwear vintage terkurasi. Belanja aman via Shopee dan WhatsApp.">
+    <meta property="og:title" content="01labstudio - Preloved Curated Apparel">
+    <meta property="og:description" content="Toko pakaian thrift terkurasi dan parfum preloved. Belanja aman via Shopee dan WhatsApp.">
     <meta property="og:url" content="https://01labstudio.vercel.app/">
 
     <!-- Favicon -->
@@ -24,20 +24,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Stylesheet Utama (Mobile-First 360px & Desain Wireframe Bersih) -->
+    <!-- Stylesheet Utama -->
     <link rel="stylesheet" href="assets/css/style.css">
 
     <!-- Supabase JS CDN (Otomatis fallback ke LocalStorage bila offline) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
+<body id="top">
 
-    <!-- Header & Navigasi -->
+    <!-- Sticky Dark Navbar -->
     <header class="site-header">
-        <div class="container header-container">
-            <a href="index.html" class="brand-logo">
-                <img src="assets/images/logo_01labstudio-removed.png" alt="Logo 01labstudio" class="brand-logo-img">
-                <span class="brand-logo-text">01labstudio</span>
+        <div class="nav-container">
+            <a href="#top" class="brand-logo" aria-label="01labstudio Home">
+                <img src="assets/icons/01labstudio.svg" alt="01labstudio" class="brand-logo-img">
             </a>
 
             <button class="nav-toggle" id="navToggle" aria-label="Buka Menu Navigasi" aria-expanded="false">
@@ -48,186 +47,155 @@
 
             <nav class="main-nav" id="mainNav">
                 <ul class="nav-list">
+                    <li><a href="#top">Home</a></li>
                     <li><a href="#kategori">Kategori</a></li>
                     <li><a href="#tentang">Tentang Kami</a></li>
-                    <li><a href="#testimoni">Testimoni</a></li>
+                    <li><a href="#testimoni">Testimonial</a></li>
                     <li><a href="#faq">FAQ</a></li>
-                    <li><a href="#kontak">Kontak</a></li>
                 </ul>
-                <div class="nav-actions">
-                    <a href="https://shopee.co.id/01labstudio" id="navShopeeBtn" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shopee track-btn" data-target="shopee">Shopee</a>
-                    <a href="https://wa.me/6282332966651" id="navWaBtn" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa track-btn" data-target="whatsapp">WhatsApp</a>
-                </div>
             </nav>
         </div>
     </header>
 
     <main>
-        <!-- Hero Section (Sesuai Sketsa Wireframe: Placeholder Gambar di Kiri & Teks di Kanan) -->
+        <!-- Hero Section -->
         <section class="hero-section">
-            <div class="container hero-container">
-                <!-- Placeholder Gambar Kosong Sesuai Sketsa Wireframe -->
-                <div class="hero-image-box">
-                    <div class="image-wireframe-placeholder">
-                        <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                            <polyline points="21 15 16 10 5 21"></polyline>
-                        </svg>
-                        <span>Area Foto Produk</span>
-                    </div>
+            <div class="hero-inner">
+                <div class="hero-image-wrap">
+                    <img src="assets/images/hero.png" alt="01labstudio Preloved Curated Apparel" class="hero-image">
                 </div>
-
-                <!-- Teks Hero & CTA Cepat (Maksimal 2 Klik) -->
-                <div class="hero-content">
-                    <h1 class="hero-title">Curated Apparel &amp; Preloved</h1>
-                    <p class="hero-description">
+                <div class="hero-text">
+                    <h1 class="hero-title">Preloved Curated Apparel</h1>
+                    <p class="hero-subtitle">
                         Pilihan pakaian thrift vintage dan streetwear terkurasi di Gresik. Setiap pakaian telah melalui proses sortir kelayakan bahan dan deep laundry higienis, bersih, wangi, dan langsung siap dipakai.
                     </p>
-                    <div class="hero-cta-group">
-                        <a href="https://shopee.co.id/01labstudio" id="heroShopeeBtn" target="_blank" rel="noopener noreferrer" class="btn btn-primary track-btn" data-target="shopee">
-                            🛍️ Buka Toko Shopee
+                    <div class="hero-buttons">
+                        <a href="https://shopee.co.id/01labstudio" id="heroShopeeBtn" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-dark track-btn" data-target="shopee">
+                            <img src="assets/icons/shopee.svg" alt="" class="btn-icon btn-icon-white" aria-hidden="true">
+                            <span>Shopee</span>
                         </a>
-                        <a href="https://wa.me/6282332966651" id="heroWaBtn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary track-btn" data-target="whatsapp">
-                            💬 Tanya Admin WhatsApp
+                        <a href="https://wa.me/6282332966651" id="heroWaBtn" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-outline track-btn" data-target="whatsapp">
+                            <img src="assets/icons/whatsapp.svg" alt="" class="btn-icon" aria-hidden="true">
+                            <span>WhatsApp</span>
                         </a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Section: Kategori Pilihan (Direct Redirect ke Koleksi Shopee) -->
-        <section class="section section-kategori" id="kategori">
-            <div class="container">
-                <div class="section-header-text text-center mb-4">
-                    <h2 class="section-title">Kategori Pilihan</h2>
-                    <p class="section-subtitle">Temukan koleksi pakaian thrift &amp; preloved terkurasi langsung di toko Shopee resmi kami.</p>
-                </div>
+        <!-- Kategori Pilihan -->
+        <section id="kategori" class="section-categories">
+            <div class="section-header">
+                <h2 class="section-title">Kategori Pilihan</h2>
+                <p class="section-desc">Temukan koleksi pakaian thrift &amp; preloved terkurasi langsung di toko Shopee resmi kami.</p>
+            </div>
 
-                <div class="kategori-grid">
-                    <!-- 1. Hoodie Tjakep -->
-                    <a href="https://shopee.co.id/01labstudio?page=0&amp;shopCollection=272234604#product_list" target="_blank" rel="noopener noreferrer" class="kategori-card track-btn" data-target="shopee">
-                        <div class="kategori-icon-box">🧥</div>
-                        <div class="kategori-info">
-                            <h3 class="kategori-title">Hoodie Tjakep</h3>
-                            <p class="kategori-desc">Heavyweight hoodies vintage, graphic fleece &amp; boxy fit.</p>
-                            <span class="kategori-action">Lihat di Shopee &rarr;</span>
-                        </div>
-                    </a>
+            <div class="categories-grid">
+                <a href="https://shopee.co.id/01labstudio?shopCollection=252840687#product_list" target="_blank" rel="noopener noreferrer" class="category-card track-btn" data-target="shopee">
+                    <img src="assets/images/cat-hoodie.png" alt="Hoodie Tjakep" class="category-bg" loading="lazy">
+                    <div class="category-overlay">
+                        <h3 class="category-title">Hoodie Tjakep</h3>
+                        <p class="category-desc">Heavyweight hoodies vintage, graphic fleece &amp; boxy fit.</p>
+                    </div>
+                </a>
 
-                    <!-- 2. Sweatshirt Hangat -->
-                    <a href="https://shopee.co.id/01labstudio?page=0&amp;shopCollection=272234605#product_list" target="_blank" rel="noopener noreferrer" class="kategori-card track-btn" data-target="shopee">
-                        <div class="kategori-icon-box">🧶</div>
-                        <div class="kategori-info">
-                            <h3 class="kategori-title">Sweatshirt Hangat</h3>
-                            <p class="kategori-desc">Crewneck vintage terawat, bahan lembut dan nyaman dipakai.</p>
-                            <span class="kategori-action">Lihat di Shopee &rarr;</span>
-                        </div>
-                    </a>
+                <a href="https://shopee.co.id/01labstudio?shopCollection=252840729#product_list" target="_blank" rel="noopener noreferrer" class="category-card track-btn" data-target="shopee">
+                    <img src="assets/images/cat-sweatshirt.png" alt="Sweatshirt Hangat" class="category-bg" loading="lazy">
+                    <div class="category-overlay">
+                        <h3 class="category-title">Sweatshirt Hangat</h3>
+                        <p class="category-desc">Crewneck vintage terawat, bahan lembut, dan nyaman dipakai.</p>
+                    </div>
+                </a>
 
-                    <!-- 3. Kerapihan -->
-                    <a href="https://shopee.co.id/01labstudio?page=0&amp;shopCollection=276794595#product_list" target="_blank" rel="noopener noreferrer" class="kategori-card track-btn" data-target="shopee">
-                        <div class="kategori-icon-box">👔</div>
-                        <div class="kategori-info">
-                            <h3 class="kategori-title">Kerapihan</h3>
-                            <p class="kategori-desc">Kemeja, flannel, polo &amp; busana rapi formal-kasual.</p>
-                            <span class="kategori-action">Lihat di Shopee &rarr;</span>
-                        </div>
-                    </a>
+                <a href="https://shopee.co.id/01labstudio?shopCollection=252840861#product_list" target="_blank" rel="noopener noreferrer" class="category-card track-btn" data-target="shopee">
+                    <img src="assets/images/cat-kerapihan.png" alt="Kerapihan" class="category-bg" loading="lazy">
+                    <div class="category-overlay">
+                        <h3 class="category-title">Kerapihan</h3>
+                        <p class="category-desc">Kemeja, flannel, polo &amp; busana rapi formal-kasual.</p>
+                    </div>
+                </a>
 
-                    <!-- 4. T-shirt Pintek -->
-                    <a href="https://shopee.co.id/01labstudio?page=0&amp;shopCollection=272996859#product_list" target="_blank" rel="noopener noreferrer" class="kategori-card track-btn" data-target="shopee">
-                        <div class="kategori-icon-box">👕</div>
-                        <div class="kategori-info">
-                            <h3 class="kategori-title">T-shirt Pintek</h3>
-                            <p class="kategori-desc">Kaos vintage print retro, band tee &amp; graphic streetwear.</p>
-                            <span class="kategori-action">Lihat di Shopee &rarr;</span>
-                        </div>
-                    </a>
+                <a href="https://shopee.co.id/01labstudio?shopCollection=252840942#product_list" target="_blank" rel="noopener noreferrer" class="category-card track-btn" data-target="shopee">
+                    <img src="assets/images/cat-tshirt.png" alt="T-shirt Pintek" class="category-bg" loading="lazy">
+                    <div class="category-overlay">
+                        <h3 class="category-title">T-shirt Pintek</h3>
+                        <p class="category-desc">Kaos vintage print retro, band tee &amp; graphic streetwear.</p>
+                    </div>
+                </a>
 
-                    <!-- 5. Jacket Nyentil -->
-                    <a href="https://shopee.co.id/01labstudio?page=0&amp;shopCollection=273343081#product_list" target="_blank" rel="noopener noreferrer" class="kategori-card track-btn" data-target="shopee">
-                        <div class="kategori-icon-box">⚡</div>
-                        <div class="kategori-info">
-                            <h3 class="kategori-title">Jacket Nyentil</h3>
-                            <p class="kategori-desc">Varsity, windbreaker, track top, dan jaket outerwear unik.</p>
-                            <span class="kategori-action">Lihat di Shopee &rarr;</span>
-                        </div>
-                    </a>
+                <a href="https://shopee.co.id/01labstudio?shopCollection=252840974#product_list" target="_blank" rel="noopener noreferrer" class="category-card track-btn" data-target="shopee">
+                    <img src="assets/images/cat-jacket.png" alt="Jacket Nyentil" class="category-bg" loading="lazy">
+                    <div class="category-overlay">
+                        <h3 class="category-title">Jacket Nyentil</h3>
+                        <p class="category-desc">Varsity, windbreaker, track top, dan jaket outerwear unik.</p>
+                    </div>
+                </a>
 
-                    <!-- 6. Sepatu Mbois -->
-                    <a href="https://shopee.co.id/01labstudio?page=0&amp;shopCollection=273550696#product_list" target="_blank" rel="noopener noreferrer" class="kategori-card track-btn" data-target="shopee">
-                        <div class="kategori-icon-box">👟</div>
-                        <div class="kategori-info">
-                            <h3 class="kategori-title">Sepatu Mbois</h3>
-                            <p class="kategori-desc">Sneakers pilihan terkurasi, bersih siap diajak jalan.</p>
-                            <span class="kategori-action">Lihat di Shopee &rarr;</span>
-                        </div>
-                    </a>
-                </div>
+                <a href="https://shopee.co.id/01labstudio?shopCollection=252840998#product_list" target="_blank" rel="noopener noreferrer" class="category-card track-btn" data-target="shopee">
+                    <img src="assets/images/cat-sepatu.png" alt="Sepatu Mbois" class="category-bg" loading="lazy">
+                    <div class="category-overlay">
+                        <h3 class="category-title">Sepatu Mbois</h3>
+                        <p class="category-desc">Sneakers pilihan terkurasi, bersih siap diajak jalan.</p>
+                    </div>
+                </a>
             </div>
         </section>
 
-        <!-- Section: Tentang Kami (Sesuai Sketsa Wireframe dengan Background Grey) -->
-        <section class="section section-about" id="tentang">
-            <div class="container text-center">
+        <!-- Tentang Kami -->
+        <section id="tentang" class="section-about">
+            <div class="about-inner">
                 <h2 class="section-title">Tentang Kami</h2>
-                <div class="about-content-box">
-                    <p id="aboutText" class="about-text">
-                        01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved). Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.
-                    </p>
-                </div>
+                <p id="aboutText" class="about-text">
+                    01labstudio adalah UMKM thrift yang berdiri sejak 2019 di GKB Gresik. Kami berfokus pada curated apparel (pakaian vintage dan streetwear preloved) dan parfum preloved original. Setiap pakaian telah melalui sortir kelayakan bahan dan deep laundry higienis, sehingga bersih, wangi, dan langsung siap pakai saat tiba di tangan Anda.
+                </p>
             </div>
         </section>
 
-        <!-- Section: Testimoni (Sesuai Sketsa Wireframe: Kartu Nama, Bintang, Ulasan + Filter) -->
-        <section class="section section-testimoni" id="testimoni">
-            <div class="container">
-                <div class="section-header-row">
-                    <h2 class="section-title">Testimoni</h2>
-                    <button type="button" class="btn btn-sm btn-outline" id="btnOpenModal">
-                        ✏️ Tulis Testimoni
-                    </button>
-                </div>
+        <!-- Testimoni -->
+        <section id="testimoni" class="section-testimonials">
+            <div class="section-header">
+                <h2 class="section-title">Testimoni</h2>
+                <p class="section-desc">Ulasan asli dari pelanggan 01labstudio yang telah berbelanja.</p>
+            </div>
 
-                <!-- Filter Rating Tanpa Reload (Fitur Dinamis JavaScript) -->
-                <div class="filter-bar">
-                    <span class="filter-label">Filter Rating:</span>
-                    <div class="filter-buttons">
-                        <button type="button" class="filter-btn active" data-rating="all">Semua</button>
-                        <button type="button" class="filter-btn" data-rating="5">5 ★</button>
-                        <button type="button" class="filter-btn" data-rating="4">4 ★</button>
-                        <button type="button" class="filter-btn" data-rating="3">3 ★</button>
-                    </div>
+            <div class="testimonials-toolbar">
+                <div class="rating-filters" role="group" aria-label="Filter Rating Testimoni">
+                    <button type="button" class="filter-btn active" data-rating="all">Semua</button>
+                    <button type="button" class="filter-btn" data-rating="5">5 ★</button>
+                    <button type="button" class="filter-btn" data-rating="4">4 ★</button>
+                    <button type="button" class="filter-btn" data-rating="3">3 ★</button>
                 </div>
+                <button type="button" id="btnOpenModal" class="btn-pill btn-pill-dark">
+                    <img src="assets/icons/plus.svg" alt="" class="btn-icon btn-icon-white" aria-hidden="true">
+                    <span>Tambah Ulasan</span>
+                </button>
+            </div>
 
-                <!-- Grid Kartu Testimoni (Di-render dari Supabase / Local Data) -->
-                <div class="testimonials-grid" id="testimonialsList">
-                    <div class="loading-state">Memuat testimoni pembeli...</div>
-                </div>
+            <div id="testimonialsList" class="testimonials-grid">
+                <div class="loading-state">Memuat ulasan pelanggan...</div>
             </div>
         </section>
 
-        <!-- Section: FAQ (Sesuai Sketsa Wireframe: Accordion Expandable) -->
-        <section class="section section-faq" id="faq">
-            <div class="container">
-                <h2 class="section-title text-center">FAQ</h2>
-                <div class="faq-accordion-wrapper" id="faqList">
-                    <div class="loading-state text-center">Memuat pertanyaan umum...</div>
+        <!-- FAQ -->
+        <section id="faq" class="section-faq">
+            <div class="faq-inner">
+                <h2 class="section-title">FAQ</h2>
+                <div id="faqList" class="faq-list">
+                    <div class="loading-state">Memuat FAQ...</div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Modal Form Kirim Testimoni (Validasi di Halaman) -->
-    <div class="modal-backdrop" id="reviewModal" aria-hidden="true">
+    <!-- Modal Form Tambah Testimoni -->
+    <div id="reviewModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
         <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Kirim Ulasan Pembeli</h3>
-                <button type="button" class="modal-close" id="btnCloseModal">&times;</button>
+                <h3 id="modalTitle">Kirim Ulasan Pembeli</h3>
+                <button type="button" id="btnCloseModal" class="btn-close-modal" aria-label="Tutup">&times;</button>
             </div>
+
             <div class="modal-body">
-                <!-- Alert Validasi / Pesan Sukses -->
                 <div id="modalAlert" class="alert d-none"></div>
 
                 <form id="testimonialForm" novalidate>
@@ -239,31 +207,36 @@
 
                     <div class="form-group mb-3">
                         <label>Rating Kepuasan <span class="text-danger">*</span></label>
-                        <div class="star-rating-select">
-                            <label><input type="radio" name="rating" value="5" checked> ★★★★★ (5)</label>
-                            <label><input type="radio" name="rating" value="4"> ★★★★☆ (4)</label>
-                            <label><input type="radio" name="rating" value="3"> ★★★☆☆ (3)</label>
-                            <label><input type="radio" name="rating" value="2"> ★★☆☆☆ (2)</label>
-                            <label><input type="radio" name="rating" value="1"> ★☆☆☆☆ (1)</label>
+                        <div class="star-rating-select" role="radiogroup" aria-label="Rating Kepuasan">
+                            <input type="radio" id="star5" name="rating" value="5" checked>
+                            <label for="star5" title="5 bintang"><img src="assets/icons/star_filled.svg" alt="5 bintang" class="star-select-icon"></label>
+                            <input type="radio" id="star4" name="rating" value="4">
+                            <label for="star4" title="4 bintang"><img src="assets/icons/star_filled.svg" alt="4 bintang" class="star-select-icon"></label>
+                            <input type="radio" id="star3" name="rating" value="3">
+                            <label for="star3" title="3 bintang"><img src="assets/icons/star_filled.svg" alt="3 bintang" class="star-select-icon"></label>
+                            <input type="radio" id="star2" name="rating" value="2">
+                            <label for="star2" title="2 bintang"><img src="assets/icons/star_filled.svg" alt="2 bintang" class="star-select-icon"></label>
+                            <input type="radio" id="star1" name="rating" value="1">
+                            <label for="star1" title="1 bintang"><img src="assets/icons/star_filled.svg" alt="1 bintang" class="star-select-icon"></label>
                         </div>
                         <div class="invalid-feedback" id="errRating"></div>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="inputIsi">Isi Ulasan <span class="text-danger">*</span></label>
-                        <textarea id="inputIsi" class="form-control" rows="4" placeholder="Ceritakan pengalaman belanja, kondisi pakaian, atau kebersihan..." required minlength="10" maxlength="500"></textarea>
+                        <label for="inputIsi">Isi Ulasan <span class="text-muted">(Opsional)</span></label>
+                        <textarea id="inputIsi" class="form-control" rows="4" placeholder="Ceritakan pengalaman belanja, kondisi pakaian, atau kebersihan..." maxlength="500"></textarea>
                         <div class="d-flex-between">
-                            <small class="form-hint">Minimal 10 karakter.</small>
+                            <small class="form-hint">Opsional, maksimal 500 karakter.</small>
                             <small id="charCount" class="text-muted">0 / 500</small>
                         </div>
                         <div class="invalid-feedback" id="errIsi"></div>
                     </div>
 
                     <p class="privacy-note">
-                        🔒 Ulasan akan dimoderasi terlebih dahulu oleh pemilik sebelum tampil di website. Kami tidak meminta email/nomor telepon.
+                        Ulasan Anda akan kami moderasi sebelum tampil di website. Keamanan data Anda tetap menjadi prioritas kami.
                     </p>
 
-                    <button type="submit" id="btnSubmitTestimonial" class="btn btn-primary btn-block">
+                    <button type="submit" id="btnSubmitTestimonial" class="btn-pill btn-pill-dark btn-block">
                         Kirim Ulasan
                     </button>
                 </form>
@@ -271,47 +244,43 @@
         </div>
     </div>
 
-    <!-- Floating Action Buttons (Mobile 360px Shortcut) -->
-    <div class="floating-cta">
-        <a href="https://wa.me/6282332966651" id="floatWaBtn" target="_blank" rel="noopener noreferrer" class="btn-float btn-float-wa track-btn" data-target="whatsapp" title="WhatsApp">
-            💬 WA
-        </a>
-        <a href="https://shopee.co.id/01labstudio" id="floatShopeeBtn" target="_blank" rel="noopener noreferrer" class="btn-float btn-float-shopee track-btn" data-target="shopee" title="Shopee">
-            🛍️ Shopee
-        </a>
-    </div>
-
-    <!-- Footer: Sesuai Sketsa Wireframe (Background Gelap Harmonis, Teks Kiri, Ikon WA & IG Kanan) -->
+    <!-- Footer -->
     <footer class="site-footer" id="kontak">
-        <div class="container footer-container">
-            <div class="footer-left">
-                <div class="footer-brand">
-                    <img src="assets/images/logo_01labstudio-removed.png" alt="Logo 01labstudio" class="footer-brand-img">
-                    <span>01labstudio</span>
-                </div>
+        <div class="footer-inner">
+            <div class="footer-top">
+                <img src="assets/icons/01labstudio.svg" alt="01labstudio" class="footer-brand-img">
                 <p class="footer-desc">
                     Toko pakaian thrift terkurasi (Est. 2019) di GKB Gresik. Menghadirkan streetwear vintage pilihan siap pakai.
                 </p>
-                <p class="footer-address" id="footerAlamat">📍 Jl. Tanjung Hulu II No.13 GKB Gresik</p>
-                <p class="footer-copy">&copy; 2026 01labstudio. Proyek Akhir Pemrograman Web Kelompok 5.</p>
-                <p class="admin-entry"><a href="admin/login.html">🔐 Login Admin Mitra</a></p>
+                <div class="footer-address-row">
+                    <svg class="footer-pin-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <p class="footer-address" id="footerAlamat">Jl. Tanjung Hulu II No.13 GKB Gresik</p>
+                </div>
             </div>
 
-            <!-- Ikon Kontak Sesuai Wireframe -->
-            <div class="footer-right">
+            <div class="footer-bottom">
+                <p class="footer-copy">&copy; 2026 01labstudio. Proyek Akhir Pemrograman Web Kelompok 5.</p>
+
                 <div class="footer-social-icons">
+                    <a href="https://shopee.co.id/01labstudio" id="footerShopeeBtn" target="_blank" rel="noopener noreferrer" class="social-icon-btn track-btn" data-target="shopee" title="Shopee 01labstudio">
+                        <img src="assets/icons/shopee.svg" alt="Shopee" class="social-icon-img">
+                    </a>
                     <a href="https://wa.me/6282332966651" id="footerWaBtn" target="_blank" rel="noopener noreferrer" class="social-icon-btn track-btn" data-target="whatsapp" title="WhatsApp 01labstudio">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-                        </svg>
+                        <img src="assets/icons/whatsapp.svg" alt="WhatsApp" class="social-icon-img">
                     </a>
                     <a href="https://instagram.com/01labstudio" id="footerIgBtn" target="_blank" rel="noopener noreferrer" class="social-icon-btn track-btn" data-target="instagram" title="Instagram 01labstudio">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                        </svg>
+                        <img src="assets/icons/instagram.svg" alt="Instagram" class="social-icon-img">
+                    </a>
+                    <a href="https://www.threads.com/@01labstudio" id="footerThreadsBtn" target="_blank" rel="noopener noreferrer" class="social-icon-btn track-btn" data-target="threads" title="Threads 01labstudio">
+                        <img src="assets/icons/threads.svg" alt="Threads" class="social-icon-img">
                     </a>
                 </div>
             </div>
+
+            <!-- <p class="admin-entry"><a href="admin/login.html">🔐 Login Admin Mitra</a></p> -->
         </div>
     </footer>
 
