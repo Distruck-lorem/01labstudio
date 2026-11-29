@@ -93,3 +93,38 @@ INSERT INTO analytics (tujuan, dibuat_pada) VALUES
 ('shopee', NOW() - INTERVAL '5 hours'),
 ('whatsapp', NOW() - INTERVAL '3 hours'),
 ('instagram', NOW() - INTERVAL '1 hour');
+
+-- ============================================================================
+-- Kebijakan Akses Keamanan (Row Level Security / RLS)
+-- Penting: Tanpa policy SELECT, role anon Supabase akan menerima data kosong []
+-- ============================================================================
+
+-- 1. Izin Akses Tabel Analytics (Sinkronisasi Klik Pengunjung & Dashboard Admin)
+ALTER TABLE analytics ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can select analytics" ON analytics;
+CREATE POLICY "Public can select analytics" ON analytics FOR SELECT TO anon USING (true);
+DROP POLICY IF EXISTS "Public can insert analytics" ON analytics;
+CREATE POLICY "Public can insert analytics" ON analytics FOR INSERT TO anon WITH CHECK (true);
+
+-- 2. Izin Akses Tabel Konten Profil & Alamat
+ALTER TABLE contents ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can select contents" ON contents;
+CREATE POLICY "Public can select contents" ON contents FOR SELECT TO anon USING (true);
+DROP POLICY IF EXISTS "Public can upsert contents" ON contents;
+CREATE POLICY "Public can upsert contents" ON contents FOR ALL TO anon USING (true);
+
+-- 3. Izin Akses Tabel Testimoni
+ALTER TABLE testimonials ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can select testimonials" ON testimonials;
+CREATE POLICY "Public can select testimonials" ON testimonials FOR SELECT TO anon USING (true);
+DROP POLICY IF EXISTS "Public can insert testimonials" ON testimonials;
+CREATE POLICY "Public can insert testimonials" ON testimonials FOR INSERT TO anon WITH CHECK (true);
+DROP POLICY IF EXISTS "Public can update testimonials" ON testimonials;
+CREATE POLICY "Public can update testimonials" ON testimonials FOR UPDATE TO anon USING (true);
+DROP POLICY IF EXISTS "Public can delete testimonials" ON testimonials;
+CREATE POLICY "Public can delete testimonials" ON testimonials FOR DELETE TO anon USING (true);
+
+-- 4. Izin Akses Tabel FAQ
+ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can manage faqs" ON faqs;
+CREATE POLICY "Public can manage faqs" ON faqs FOR ALL TO anon USING (true);

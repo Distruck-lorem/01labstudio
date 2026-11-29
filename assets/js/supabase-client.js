@@ -295,8 +295,24 @@ window.DB = {
     // 9. Ambil Rekap Analytics (Admin)
     async getAnalytics() {
         if (sbClient) {
-            const { data, error } = await sbClient.from('analytics').select('*').order('dibuat_pada', { ascending: false }).limit(20);
-            if (!error && data) return data;
+            const { data, error } = await sbClient
+                .from('analytics')
+                .select('*')
+                .order('dibuat_pada', { ascending: false });
+            
+            if (!error && data) {
+                if (data.length > 0) {
+                    localStorage.setItem('01_analytics', JSON.stringify(data));
+                    return data;
+                }
+                // Jika Supabase kosong (misal akibat RLS SELECT belum dibuka),
+                // gunakan cache LocalStorage sementara jika tersedia
+                const cached = JSON.parse(localStorage.getItem('01_analytics'));
+                if (cached && cached.length > 0) {
+                    return cached;
+                }
+                return data;
+            }
         }
         return JSON.parse(localStorage.getItem('01_analytics')) || [];
     }

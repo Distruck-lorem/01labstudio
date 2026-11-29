@@ -246,26 +246,45 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     // 3. Load Rekap Klik Tombol (Analytics) & KPI Ulasan
-    try {
-        const analytics = await window.DB.getAnalytics();
-        let countShopee = 0, countWa = 0, countIg = 0;
-        analytics.forEach(log => {
-            if (log.tujuan === 'shopee') countShopee++;
-            else if (log.tujuan === 'whatsapp') countWa++;
-            else if (log.tujuan === 'instagram') countIg++;
+    async function refreshAdminAnalytics() {
+        try {
+            const analytics = await window.DB.getAnalytics();
+            let countShopee = 0, countWa = 0, countIg = 0;
+            analytics.forEach(log => {
+                if (log.tujuan === 'shopee') countShopee++;
+                else if (log.tujuan === 'whatsapp') countWa++;
+                else if (log.tujuan === 'instagram') countIg++;
+            });
+
+            if (document.getElementById('statShopee')) document.getElementById('statShopee').textContent = countShopee;
+            if (document.getElementById('statWa')) document.getElementById('statWa').textContent = countWa;
+            if (document.getElementById('statIg')) document.getElementById('statIg').textContent = countIg;
+
+            // Update KPI Ulasan
+            const pendingCount = allAdminTestimonials.filter(t => t.status === 'menunggu').length;
+            const approvedCount = allAdminTestimonials.filter(t => t.status === 'disetujui').length;
+            if (document.getElementById('kpiPending')) document.getElementById('kpiPending').textContent = pendingCount;
+            if (document.getElementById('kpiApproved')) document.getElementById('kpiApproved').textContent = approvedCount;
+        } catch (e) {
+            console.error('Analytics load error:', e);
+        }
+    }
+
+    // Panggil saat dashboard dimuat
+    await refreshAdminAnalytics();
+
+    // Tombol refresh manual untuk analytics
+    const btnRefreshAnalytics = document.getElementById('btnRefreshAnalytics');
+    if (btnRefreshAnalytics) {
+        btnRefreshAnalytics.addEventListener('click', async function() {
+            btnRefreshAnalytics.disabled = true;
+            btnRefreshAnalytics.textContent = 'Memuat...';
+            await refreshAdminAnalytics();
+            setTimeout(() => {
+                btnRefreshAnalytics.disabled = false;
+                btnRefreshAnalytics.textContent = '🔄 Refresh Data';
+            }, 400);
         });
-
-        if (document.getElementById('statShopee')) document.getElementById('statShopee').textContent = countShopee;
-        if (document.getElementById('statWa')) document.getElementById('statWa').textContent = countWa;
-        if (document.getElementById('statIg')) document.getElementById('statIg').textContent = countIg;
-
-        // Update KPI Ulasan
-        const pendingCount = allAdminTestimonials.filter(t => t.status === 'menunggu').length;
-        const approvedCount = allAdminTestimonials.filter(t => t.status === 'disetujui').length;
-        if (document.getElementById('kpiPending')) document.getElementById('kpiPending').textContent = pendingCount;
-        if (document.getElementById('kpiApproved')) document.getElementById('kpiApproved').textContent = approvedCount;
-    } catch (e) {
-        // Analytics load fallback
     }
 
     // 4. Logika Kelola FAQ (Tanya Jawab)
