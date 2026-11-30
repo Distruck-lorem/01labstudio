@@ -3,6 +3,9 @@
   "name": "01labstudio",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/login", "destination": "/admin/login.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

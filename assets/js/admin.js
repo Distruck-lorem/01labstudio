@@ -5,6 +5,16 @@
  */
 
 document.addEventListener('DOMContentLoaded', async function () {
+    // Helper navigasi aman untuk Vercel cleanUrls & Localhost
+    function getAdminUrl(target) {
+        const path = window.location.pathname;
+        if (path.includes('/admin')) {
+            const base = path.substring(0, path.indexOf('/admin') + 6);
+            return `${base}/${target}`;
+        }
+        return `/admin/${target}`;
+    }
+
     // -------------------------------------------------------------------------
     // A. LOGIKA HALAMAN LOGIN ADMIN (admin/login.html)
     // -------------------------------------------------------------------------
@@ -12,7 +22,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (loginForm) {
         // Jika sudah login, langsung ke dashboard
         if (sessionStorage.getItem('01_admin_logged') === 'true') {
-            window.location.href = 'index.html';
+            window.location.href = getAdminUrl('index.html');
             return;
         }
 
@@ -26,7 +36,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (u === 'admin' && p === 'admin123') {
                 sessionStorage.setItem('01_admin_logged', 'true');
                 sessionStorage.setItem('01_admin_user', 'Daffa Fairuz Izaz');
-                window.location.href = 'index.html';
+                window.location.href = getAdminUrl('index.html');
             } else {
                 loginAlert.className = 'alert alert-danger';
                 loginAlert.textContent = 'Username atau password salah! Coba username: admin & password: admin123';
@@ -41,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     // -------------------------------------------------------------------------
     // Guard Sesi: Pastikan admin sudah login
     if (sessionStorage.getItem('01_admin_logged') !== 'true') {
-        window.location.href = 'login.html';
+        window.location.href = getAdminUrl('login.html');
         return;
     }
 
@@ -51,7 +61,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         btnLogout.addEventListener('click', function () {
             sessionStorage.removeItem('01_admin_logged');
             sessionStorage.removeItem('01_admin_user');
-            window.location.href = 'login.html';
+            window.location.href = getAdminUrl('login.html');
         });
     }
 
