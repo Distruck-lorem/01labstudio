@@ -4,7 +4,7 @@
  * Mitra: 01labstudio
  */
 
-document.addEventListener('DOMContentLoaded', async function() {
+document.addEventListener('DOMContentLoaded', async function () {
     // -------------------------------------------------------------------------
     // A. LOGIKA HALAMAN LOGIN ADMIN (admin/login.html)
     // -------------------------------------------------------------------------
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
 
         const loginAlert = document.getElementById('loginAlert');
-        loginForm.addEventListener('submit', function(e) {
+        loginForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const u = document.getElementById('adminUsername').value.trim();
             const p = document.getElementById('adminPassword').value;
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Tombol Logout
     const btnLogout = document.getElementById('btnLogout');
     if (btnLogout) {
-        btnLogout.addEventListener('click', function() {
+        btnLogout.addEventListener('click', function () {
             sessionStorage.removeItem('01_admin_logged');
             sessionStorage.removeItem('01_admin_user');
             window.location.href = 'login.html';
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         try {
             allAdminTestimonials = await window.DB.getTestimonials(false);
             renderAdminTestimonials();
-            
+
             // Update KPI counters
             const pendingCount = allAdminTestimonials.filter(t => t.status === 'menunggu').length;
             const approvedCount = allAdminTestimonials.filter(t => t.status === 'disetujui').length;
@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Event listener Edit Icon ✏️
         container.querySelectorAll('.btn-icon-edit').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 const id = this.getAttribute('data-id');
                 const nama = this.getAttribute('data-nama');
                 const status = this.getAttribute('data-status');
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Event listener Delete Icon 🗑️
         container.querySelectorAll('.btn-icon-delete').forEach(btn => {
-            btn.addEventListener('click', async function() {
+            btn.addEventListener('click', async function () {
                 const id = this.getAttribute('data-id');
                 if (confirm('Hapus permanen testimoni ini?')) {
                     await window.DB.deleteTestimonial(id);
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Filter status ulasan (Semua, Menunggu, Disetujui)
     document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function () {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             this.classList.add('active');
             currentAdminFilter = this.getAttribute('data-filter');
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     if (btnSaveStatus) {
-        btnSaveStatus.addEventListener('click', async function() {
+        btnSaveStatus.addEventListener('click', async function () {
             const id = document.getElementById('editTestimonialId').value;
             const newStatus = document.getElementById('editStatus').value;
             await window.DB.updateTestimonialStatus(id, newStatus);
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Submit Form Kontak
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
-        contactForm.addEventListener('submit', async function(e) {
+        contactForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             await window.DB.updateContent('link_whatsapp', inputWa.value.trim());
             await window.DB.updateContent('link_instagram', inputIg.value.trim());
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const aboutForm = document.getElementById('aboutForm');
     const btnSaveAbout = document.getElementById('btnSaveAbout');
     if (aboutForm) {
-        aboutForm.addEventListener('submit', async function(e) {
+        aboutForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             const textVal = inputAbout ? inputAbout.value.trim() : '';
             if (!textVal) {
@@ -276,13 +276,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Tombol refresh manual untuk analytics
     const btnRefreshAnalytics = document.getElementById('btnRefreshAnalytics');
     if (btnRefreshAnalytics) {
-        btnRefreshAnalytics.addEventListener('click', async function() {
+        btnRefreshAnalytics.addEventListener('click', async function () {
             btnRefreshAnalytics.disabled = true;
             btnRefreshAnalytics.textContent = 'Memuat...';
             await refreshAdminAnalytics();
             setTimeout(() => {
                 btnRefreshAnalytics.disabled = false;
-                btnRefreshAnalytics.textContent = '🔄 Refresh Data';
+                btnRefreshAnalytics.textContent = 'Refresh Data';
             }, 400);
         });
     }
@@ -304,21 +304,21 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Counter karakter FAQ Pertanyaan
     if (faqPertanyaanInput && faqPertanyaanCount) {
-        faqPertanyaanInput.addEventListener('input', function() {
+        faqPertanyaanInput.addEventListener('input', function () {
             faqPertanyaanCount.textContent = `${this.value.length} / 150`;
         });
     }
 
     // Counter karakter FAQ Jawaban
     if (faqJawabanInput && faqJawabanCount) {
-        faqJawabanInput.addEventListener('input', function() {
+        faqJawabanInput.addEventListener('input', function () {
             faqJawabanCount.textContent = `${this.value.length} / 500`;
         });
     }
 
     // Buka Modal Tambah FAQ
     if (btnOpenFaqModal && faqModal) {
-        btnOpenFaqModal.addEventListener('click', function() {
+        btnOpenFaqModal.addEventListener('click', function () {
             if (allAdminFaqs.length >= MAX_FAQS) {
                 showAlert('warning', `Batas maksimal ${MAX_FAQS} FAQ sudah tercapai. Silakan edit atau hapus FAQ lama terlebih dahulu.`);
                 return;
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Simpan FAQ (Tambah / Edit)
     if (faqForm) {
-        faqForm.addEventListener('submit', async function(e) {
+        faqForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             const q = faqPertanyaanInput.value.trim();
             const a = faqJawabanInput.value.trim();
@@ -398,7 +398,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Update indikator batas maksimal pada tombol
         if (btnOpenFaqModal) {
-            btnOpenFaqModal.textContent = `➕ Tambah FAQ (${allAdminFaqs.length}/${MAX_FAQS})`;
+            btnOpenFaqModal.textContent = `Tambah FAQ (${allAdminFaqs.length}/${MAX_FAQS})`;
             if (allAdminFaqs.length >= MAX_FAQS) {
                 btnOpenFaqModal.classList.add('btn-secondary');
                 btnOpenFaqModal.classList.remove('btn-primary');
@@ -438,7 +438,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Event listener Edit FAQ ✏️
         container.querySelectorAll('.btn-faq-edit').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 const id = this.getAttribute('data-id');
                 const q = this.getAttribute('data-q');
                 const a = this.getAttribute('data-a');
@@ -456,7 +456,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Event listener Hapus FAQ 🗑️
         container.querySelectorAll('.btn-faq-delete').forEach(btn => {
-            btn.addEventListener('click', async function() {
+            btn.addEventListener('click', async function () {
                 const id = this.getAttribute('data-id');
                 if (confirm('Apakah Anda yakin ingin menghapus pertanyaan FAQ ini?')) {
                     await window.DB.deleteFaq(id);

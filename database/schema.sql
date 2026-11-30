@@ -1,9 +1,3 @@
--- ============================================================================
--- Skema Basis Data PostgreSQL (Supabase)
--- Proyek Akhir Pemrograman Web (M) - Kelompok 5
--- Mitra: 01labstudio
--- ============================================================================
-
 -- 1. Tabel Testimoni Pembeli
 CREATE TABLE IF NOT EXISTS testimonials (
     testimonial_id BIGSERIAL PRIMARY KEY,
@@ -111,20 +105,20 @@ ALTER TABLE contents ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can select contents" ON contents;
 CREATE POLICY "Public can select contents" ON contents FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS "Public can upsert contents" ON contents;
-CREATE POLICY "Public can upsert contents" ON contents FOR ALL TO anon USING (true);
+CREATE POLICY "Public can upsert contents" ON contents FOR ALL TO anon USING (true) WITH CHECK (true);
 
--- 3. Izin Akses Tabel Testimoni
+-- 3. Izin Akses Tabel Testimoni (Kirim Ulasan Pengunjung & Moderasi Admin)
 ALTER TABLE testimonials ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can select testimonials" ON testimonials;
 CREATE POLICY "Public can select testimonials" ON testimonials FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS "Public can insert testimonials" ON testimonials;
 CREATE POLICY "Public can insert testimonials" ON testimonials FOR INSERT TO anon WITH CHECK (true);
 DROP POLICY IF EXISTS "Public can update testimonials" ON testimonials;
-CREATE POLICY "Public can update testimonials" ON testimonials FOR UPDATE TO anon USING (true);
+CREATE POLICY "Public can update testimonials" ON testimonials FOR UPDATE TO anon USING (true) WITH CHECK (true);
 DROP POLICY IF EXISTS "Public can delete testimonials" ON testimonials;
 CREATE POLICY "Public can delete testimonials" ON testimonials FOR DELETE TO anon USING (true);
 
--- 4. Izin Akses Tabel FAQ
+-- 4. Izin Akses Tabel FAQ (Tambah, Ubah, & Hapus di Panel Admin)
 ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can manage faqs" ON faqs;
-CREATE POLICY "Public can manage faqs" ON faqs FOR ALL TO anon USING (true);
+CREATE POLICY "Public can manage faqs" ON faqs FOR ALL TO anon USING (true) WITH CHECK (true);

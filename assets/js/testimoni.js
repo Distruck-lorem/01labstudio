@@ -7,7 +7,7 @@
 let allApprovedTestimonials = [];
 let currentRatingFilter = 'all';
 
-document.addEventListener('DOMContentLoaded', async function() {
+document.addEventListener('DOMContentLoaded', async function () {
     const listContainer = document.getElementById('testimonialsList');
     if (!listContainer) return;
 
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     function checkDeviceSubmission() {
         const hasSubmitted = localStorage.getItem('01_has_submitted_review');
         const btnOpenModal = document.getElementById('btnOpenModal');
-        
+
         if (hasSubmitted === 'true') {
             if (btnOpenModal) {
                 btnOpenModal.classList.add('disabled');
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // 2. Setup Filter Rating (Fitur Dinamis Tanpa Reload)
     const filterButtons = document.querySelectorAll('.filter-btn');
     filterButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function () {
             filterButtons.forEach(b => b.classList.remove('active'));
             this.classList.add('active');
             currentRatingFilter = this.getAttribute('data-rating');
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const inputIsi = document.getElementById('inputIsi');
     const charCount = document.getElementById('charCount');
     if (inputIsi && charCount) {
-        inputIsi.addEventListener('input', function() {
+        inputIsi.addEventListener('input', function () {
             const len = this.value.length;
             charCount.textContent = `${len} / 500`;
             if (len > 500) {
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const btnSubmit = document.getElementById('btnSubmitTestimonial');
 
     if (form) {
-        form.addEventListener('submit', async function(e) {
+        form.addEventListener('submit', async function (e) {
             e.preventDefault();
             clearErrors();
 

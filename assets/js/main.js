@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
 
         if (contents.alamat && document.getElementById('footerAlamat')) {
-            document.getElementById('footerAlamat').textContent = '📍 ' + contents.alamat;
+            document.getElementById('footerAlamat').textContent = contents.alamat;
         }
 
         // Sinkronisasi Link Shopee
