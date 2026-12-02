@@ -105,7 +105,8 @@ img {
     background: none;
     border: none;
     cursor: pointer;
-    padding: 4px;
+    padding: 8px;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .hamburger-bar {
@@ -113,6 +114,7 @@ img {
     height: 2px;
     background-color: var(--bg-white);
     border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 /* ==========================================================================
@@ -837,30 +839,95 @@ textarea {
     }
 }
 
+body.nav-open {
+    overflow: hidden;
+}
+
 @media (max-width: 768px) {
     .nav-toggle {
         display: flex;
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        z-index: 1002;
+        position: relative;
+    }
+
+    .brand-logo {
+        z-index: 1002;
+        position: relative;
     }
 
     .main-nav {
-        display: none;
-        position: absolute;
-        top: 100%;
+        display: flex;
+        position: fixed;
+        top: 0;
         left: 0;
-        right: 0;
-        background-color: var(--bg-dark);
-        padding: 16px 24px 24px;
-        border-top: 1px solid #3f3f46;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background-color: rgba(38, 38, 38, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 100px 32px 48px;
+        z-index: 1000;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        /* Muncul dari sisi kiri dengan animasi ease-in & ease-out */
+        transform: translateX(-100%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;
     }
 
-    .main-nav.open {
-        display: block;
+    .main-nav.open,
+    .main-nav.active {
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .nav-toggle.open .hamburger-bar:nth-child(1),
+    .nav-toggle.active .hamburger-bar:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .nav-toggle.open .hamburger-bar:nth-child(2),
+    .nav-toggle.active .hamburger-bar:nth-child(2) {
+        opacity: 0;
+    }
+
+    .nav-toggle.open .hamburger-bar:nth-child(3),
+    .nav-toggle.active .hamburger-bar:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
     }
 
     .nav-list {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .nav-list a {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 8px 16px;
+        display: inline-block;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-list a:active {
+        transform: scale(0.95);
+        opacity: 0.75;
     }
 
     .hero-section {

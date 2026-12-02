@@ -10,25 +10,34 @@ document.addEventListener('DOMContentLoaded', async function() {
     const mainNav = document.getElementById('mainNav');
 
     if (navToggle && mainNav) {
-        navToggle.addEventListener('click', function() {
-            const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
-            navToggle.setAttribute('aria-expanded', !isExpanded);
-            mainNav.classList.toggle('active');
+        navToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = mainNav.classList.contains('open') || mainNav.classList.contains('active');
+            navToggle.setAttribute('aria-expanded', String(!isOpen));
+            mainNav.classList.toggle('open', !isOpen);
+            mainNav.classList.toggle('active', !isOpen);
+            navToggle.classList.toggle('open', !isOpen);
+            navToggle.classList.toggle('active', !isOpen);
+            document.body.classList.toggle('nav-open', !isOpen);
         });
 
         // Tutup menu saat tautan diklik
         mainNav.querySelectorAll('a').forEach(link => {
             link.addEventListener('click', () => {
-                mainNav.classList.remove('active');
+                mainNav.classList.remove('open', 'active');
+                navToggle.classList.remove('open', 'active');
                 navToggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('nav-open');
             });
         });
 
         // Tutup jika klik di luar
         document.addEventListener('click', (e) => {
-            if (!mainNav.contains(e.target) && !navToggle.contains(e.target) && mainNav.classList.contains('active')) {
-                mainNav.classList.remove('active');
+            if (!mainNav.contains(e.target) && !navToggle.contains(e.target)) {
+                mainNav.classList.remove('open', 'active');
+                navToggle.classList.remove('open', 'active');
                 navToggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('nav-open');
             }
         });
     }
