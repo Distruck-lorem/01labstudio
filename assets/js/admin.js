@@ -27,20 +27,41 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
 
         const loginAlert = document.getElementById('loginAlert');
-        loginForm.addEventListener('submit', function (e) {
+        const btnLoginSubmit = document.getElementById('btnLoginSubmit');
+        loginForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             const u = document.getElementById('adminUsername').value.trim();
             const p = document.getElementById('adminPassword').value;
 
-            // Kredensial default owner mitra
-            if (u === 'admin' && p === 'admin123') {
-                sessionStorage.setItem('01_admin_logged', 'true');
-                sessionStorage.setItem('01_admin_user', 'Daffa Fairuz Izaz');
-                window.location.href = getAdminUrl('index.html');
-            } else {
+            if (loginAlert) loginAlert.classList.add('d-none');
+            if (btnLoginSubmit) {
+                btnLoginSubmit.disabled = true;
+                btnLoginSubmit.textContent = 'MEMERIKSA...';
+            }
+
+            try {
+                // Cek kredensial ke database Supabase (tabel admins via RPC) dengan fallback lokal
+                const result = await window.DB.verifyAdmin(u, p);
+
+                if (result.authenticated) {
+                    sessionStorage.setItem('01_admin_logged', 'true');
+                    sessionStorage.setItem('01_admin_user', result.username || u);
+                    sessionStorage.setItem('01_admin_auth_source', result.source || 'supabase');
+                    window.location.href = getAdminUrl('index.html');
+                } else {
+                    loginAlert.className = 'alert alert-danger';
+                    loginAlert.textContent = 'Username atau password salah!';
+                    loginAlert.classList.remove('d-none');
+                }
+            } catch (err) {
                 loginAlert.className = 'alert alert-danger';
-                loginAlert.textContent = 'Username atau password salah! Coba username: admin & password: admin123';
+                loginAlert.textContent = 'Terjadi kesalahan saat memverifikasi login. Silakan coba lagi.';
                 loginAlert.classList.remove('d-none');
+            } finally {
+                if (btnLoginSubmit) {
+                    btnLoginSubmit.disabled = false;
+                    btnLoginSubmit.textContent = 'LOGIN';
+                }
             }
         });
         return; // Selesai untuk halaman login
@@ -61,6 +82,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         btnLogout.addEventListener('click', function () {
             sessionStorage.removeItem('01_admin_logged');
             sessionStorage.removeItem('01_admin_user');
+            sessionStorage.removeItem('01_admin_auth_source');
             window.location.href = getAdminUrl('login.html');
         });
     }

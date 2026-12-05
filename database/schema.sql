@@ -71,8 +71,8 @@ CREATE INDEX IF NOT EXISTS idx_analytics_tujuan ON analytics (tujuan);
 -- Akun Administrator Default (username: admin, password: admin123)
 -- Menggunakan hash SHA-256 untuk keamanan
 INSERT INTO admins (admin_id, username, password_hash) VALUES
-(1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822808174e41129')
-ON CONFLICT (username) DO NOTHING;
+(1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9')
+ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;
 
 -- Contoh Testimoni Pembeli
 INSERT INTO testimonials (nama, rating, isi, status, dibuat_pada) VALUES
@@ -122,3 +122,26 @@ CREATE POLICY "Public can delete testimonials" ON testimonials FOR DELETE TO ano
 ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can manage faqs" ON faqs;
 CREATE POLICY "Public can manage faqs" ON faqs FOR ALL TO anon USING (true) WITH CHECK (true);
+
+-- 5. Keamanan Tabel Admins & Fungsi RPC Verifikasi Login
+-- RLS diaktifkan tanpa policy SELECT untuk anon agar password_hash tidak bocor ke publik
+ALTER TABLE admins ENABLE ROW LEVEL SECURITY;
+
+-- Fungsi RPC SECURITY DEFINER untuk memverifikasi login langsung di PostgreSQL
+CREATE OR REPLACE FUNCTION verify_admin_login(p_username TEXT, p_password TEXT)
+RETURNS TABLE (admin_id BIGINT, username VARCHAR)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT a.admin_id, a.username
+    FROM admins a
+    WHERE a.username = p_username
+      AND a.password_hash = encode(sha256(convert_to(p_password, 'UTF8')), 'hex')
+    LIMIT 1;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION verify_admin_login(TEXT, TEXT) TO anon, authenticated;

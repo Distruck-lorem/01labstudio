@@ -56,6 +56,26 @@ const DEFAULT_TESTIMONIALS = [
     { testimonial_id: 5, nama: "Anonim", rating: 5, isi: "Pelayanan via WhatsApp ramah banget waktu tanya detail kondisi barang. Ulasan ini menunggu moderasi admin.", status: "menunggu", dibuat_pada: new Date().toISOString() }
 ];
 
+const DEFAULT_ADMINS = [
+    {
+        admin_id: 1,
+        username: 'admin',
+        password_hash: '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'
+    }
+];
+
+// Helper hash SHA-256 untuk mode fallback offline (Web Crypto API)
+async function sha256Hex(text) {
+    if (!window.crypto || !window.crypto.subtle) {
+        return null;
+    }
+    const encoded = new TextEncoder().encode(text);
+    const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
 // Helper inisialisasi localStorage
 function initLocalStorageData() {
     if (!localStorage.getItem('01_contents')) {
@@ -66,6 +86,9 @@ function initLocalStorageData() {
     }
     if (!localStorage.getItem('01_testimonials')) {
         localStorage.setItem('01_testimonials', JSON.stringify(DEFAULT_TESTIMONIALS));
+    }
+    if (!localStorage.getItem('01_admins')) {
+        localStorage.setItem('01_admins', JSON.stringify(DEFAULT_ADMINS));
     }
     if (!localStorage.getItem('01_analytics')) {
         localStorage.setItem('01_analytics', JSON.stringify([
@@ -81,6 +104,70 @@ initLocalStorageData();
 // Service API Layer (Abstraksi seragam untuk Supabase / LocalStorage)
 // ============================================================================
 window.DB = {
+    // 0. Verifikasi Login Admin (Utama: RPC PostgreSQL ke tabel admins; Fallback: LocalStorage)
+    async verifyAdmin(username, password) {
+        const cleanUsername = (username || '').trim();
+        let shouldFallback = !sbClient;
+
+        if (sbClient) {
+            try {
+                const { data, error } = await sbClient.rpc('verify_admin_login', {
+                    p_username: cleanUsername,
+                    p_password: password
+                });
+
+                if (!error) {
+                    if (Array.isArray(data) && data.length > 0) {
+                        return {
+                            authenticated: true,
+                            admin_id: data[0].admin_id,
+                            username: data[0].username,
+                            source: 'supabase'
+                        };
+                    }
+                    return { authenticated: false, source: 'supabase' };
+                }
+
+                const errMsg = (error.message || '').toLowerCase();
+                const isMissingRpc = error.code === 'PGRST202' ||
+                                     error.code === '42883' ||
+                                     errMsg.includes('verify_admin_login');
+
+                if (isMissingRpc) {
+                    console.warn('[01labstudio] Fungsi RPC verify_admin_login belum tersedia di Supabase. Jalankan SQL terbaru dari database/schema.sql di Supabase SQL Editor. Menggunakan fallback lokal sementara.');
+                    shouldFallback = true;
+                } else {
+                    console.error('Supabase verifyAdmin error:', error);
+                    shouldFallback = true;
+                }
+            } catch (err) {
+                console.warn('[01labstudio] Gagal menghubungi Supabase saat login, beralih ke fallback lokal:', err);
+                shouldFallback = true;
+            }
+        }
+
+        if (shouldFallback) {
+            const admins = JSON.parse(localStorage.getItem('01_admins')) || DEFAULT_ADMINS;
+            const hashedInput = await sha256Hex(password);
+            const matched = admins.find(admin =>
+                admin.username === cleanUsername &&
+                hashedInput !== null &&
+                admin.password_hash === hashedInput
+            );
+
+            if (matched) {
+                return {
+                    authenticated: true,
+                    admin_id: matched.admin_id,
+                    username: matched.username,
+                    source: 'local'
+                };
+            }
+        }
+
+        return { authenticated: false, source: 'local' };
+    },
+
     // 1. Ambil Konten Profil & Link
     async getContents() {
         if (sbClient) {
