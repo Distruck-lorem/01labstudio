@@ -759,3 +759,114 @@
     height: 1px;
     background-color: var(--border-light);
 }
+
+/* Modal Konfirmasi Hapus Kustom */
+.confirm-modal-dialog {
+    position: relative;
+    max-width: 400px;
+    text-align: center;
+    padding: 32px 24px 24px;
+    animation: adminModalPopIn 0.18s ease-out;
+}
+
+@keyframes adminModalPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.confirm-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.confirm-close-btn:hover {
+    background-color: var(--bg-neutral);
+}
+
+.confirm-icon-wrap {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background-color: #fee2e2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-icon-img {
+    width: 24px;
+    height: 24px;
+    filter: brightness(0) saturate(100%) invert(21%) sepia(87%) saturate(2915%) hue-rotate(349deg) brightness(89%) contrast(94%);
+}
+
+.confirm-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-black);
+    margin-bottom: 8px;
+}
+
+.confirm-message {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+.confirm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.btn-confirm-cancel,
+.btn-confirm-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 25px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-confirm-cancel {
+    background-color: var(--bg-white);
+    border: 1.5px solid #d4d4d8;
+    color: var(--text-dark);
+}
+
+.btn-confirm-cancel:hover {
+    border-color: var(--text-black);
+    background-color: var(--bg-neutral);
+}
+
+.btn-confirm-danger {
+    background-color: #dc2626;
+    border: 1.5px solid #dc2626;
+    color: #ffffff;
+}
+
+.btn-confirm-danger:hover {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}

@@ -87,6 +87,66 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
+    // Helper Modal Konfirmasi Hapus Kustom (Pengganti window.confirm)
+    const confirmModal = document.getElementById('confirmDeleteModal');
+    const confirmModalTitle = document.getElementById('confirmModalTitle');
+    const confirmModalMessage = document.getElementById('confirmModalMessage');
+    const btnCloseConfirmModal = document.getElementById('btnCloseConfirmModal');
+    const btnCancelConfirmModal = document.getElementById('btnCancelConfirmModal');
+    const btnAcceptConfirmModal = document.getElementById('btnAcceptConfirmModal');
+    let activeConfirmResolver = null;
+
+    function resolveConfirmModal(result) {
+        if (confirmModal) {
+            confirmModal.classList.remove('show');
+            confirmModal.setAttribute('aria-hidden', 'true');
+        }
+        if (activeConfirmResolver) {
+            const resolve = activeConfirmResolver;
+            activeConfirmResolver = null;
+            resolve(result);
+        }
+    }
+
+    if (btnCloseConfirmModal) {
+        btnCloseConfirmModal.addEventListener('click', () => resolveConfirmModal(false));
+    }
+    if (btnCancelConfirmModal) {
+        btnCancelConfirmModal.addEventListener('click', () => resolveConfirmModal(false));
+    }
+    if (btnAcceptConfirmModal) {
+        btnAcceptConfirmModal.addEventListener('click', () => resolveConfirmModal(true));
+    }
+    if (confirmModal) {
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) resolveConfirmModal(false);
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && confirmModal && confirmModal.classList.contains('show')) {
+            resolveConfirmModal(false);
+        }
+    });
+
+    function confirmAction(title, message, confirmLabel = 'Ya, Hapus') {
+        if (!confirmModal) {
+            return Promise.resolve(window.confirm(message));
+        }
+        if (activeConfirmResolver) {
+            resolveConfirmModal(false);
+        }
+        if (confirmModalTitle) confirmModalTitle.textContent = title;
+        if (confirmModalMessage) confirmModalMessage.textContent = message;
+        if (btnAcceptConfirmModal) btnAcceptConfirmModal.textContent = confirmLabel;
+        confirmModal.classList.add('show');
+        confirmModal.setAttribute('aria-hidden', 'false');
+        if (btnCancelConfirmModal) btnCancelConfirmModal.focus();
+
+        return new Promise((resolve) => {
+            activeConfirmResolver = resolve;
+        });
+    }
+
     // 1. Load Data Moderasi Testimoni
     let allAdminTestimonials = [];
     let currentAdminFilter = 'all';
@@ -180,7 +240,13 @@ document.addEventListener('DOMContentLoaded', async function () {
         container.querySelectorAll('.btn-icon-delete').forEach(btn => {
             btn.addEventListener('click', async function () {
                 const id = this.getAttribute('data-id');
-                if (confirm('Hapus permanen testimoni ini?')) {
+                const row = this.closest('tr');
+                const namaEl = row ? row.querySelector('.td-nama') : null;
+                const nama = namaEl ? namaEl.textContent.trim() : '';
+                const detail = nama ? `Testimoni dari "${nama}" akan dihapus permanen.` : 'Testimoni ini akan dihapus permanen.';
+
+                const confirmed = await confirmAction('Hapus Testimoni?', detail);
+                if (confirmed) {
                     await window.DB.deleteTestimonial(id);
                     showAlert('info', `Testimoni #${id} berhasil dihapus.`);
                     await refreshAdminTestimonials();
@@ -324,6 +390,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     let allAdminFaqs = [];
 
     const faqModal = document.getElementById('faqModal');
+    const faqModalAlert = document.getElementById('faqModalAlert');
     const btnOpenFaqModal = document.getElementById('btnOpenFaqModal');
     const btnCloseFaqModal = document.getElementById('btnCloseFaqModal');
     const faqForm = document.getElementById('faqForm');
@@ -333,6 +400,17 @@ document.addEventListener('DOMContentLoaded', async function () {
     const faqPertanyaanCount = document.getElementById('faqPertanyaanCount');
     const faqJawabanCount = document.getElementById('faqJawabanCount');
     const faqModalTitle = document.getElementById('faqModalTitle');
+
+    function showFaqModalAlert(type, msg) {
+        if (!faqModalAlert) return;
+        faqModalAlert.className = 'alert alert-' + type;
+        faqModalAlert.textContent = msg;
+        faqModalAlert.classList.remove('d-none');
+    }
+
+    function hideFaqModalAlert() {
+        if (faqModalAlert) faqModalAlert.classList.add('d-none');
+    }
 
     // Counter karakter FAQ Pertanyaan
     if (faqPertanyaanInput && faqPertanyaanCount) {
@@ -355,6 +433,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 showAlert('warning', `Batas maksimal ${MAX_FAQS} FAQ sudah tercapai. Silakan edit atau hapus FAQ lama terlebih dahulu.`);
                 return;
             }
+            hideFaqModalAlert();
             faqIdInput.value = '';
             faqForm.reset();
             if (faqPertanyaanCount) faqPertanyaanCount.textContent = '0 / 150';
@@ -367,11 +446,15 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Tutup Modal FAQ
     if (btnCloseFaqModal && faqModal) {
-        btnCloseFaqModal.addEventListener('click', () => faqModal.classList.remove('show'));
+        btnCloseFaqModal.addEventListener('click', () => {
+            hideFaqModalAlert();
+            faqModal.classList.remove('show');
+        });
     }
 
     window.addEventListener('click', (e) => {
         if (e.target === faqModal) {
+            hideFaqModalAlert();
             faqModal.classList.remove('show');
         }
     });
@@ -380,16 +463,17 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (faqForm) {
         faqForm.addEventListener('submit', async function (e) {
             e.preventDefault();
+            hideFaqModalAlert();
             const q = faqPertanyaanInput.value.trim();
             const a = faqJawabanInput.value.trim();
             const id = faqIdInput.value;
 
             if (q.length < 5) {
-                alert('Pertanyaan minimal 5 karakter.');
+                showFaqModalAlert('danger', 'Pertanyaan minimal 5 karakter.');
                 return;
             }
             if (a.length < 10) {
-                alert('Jawaban minimal 10 karakter.');
+                showFaqModalAlert('danger', 'Jawaban minimal 10 karakter.');
                 return;
             }
 
@@ -399,7 +483,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     showAlert('success', 'Pertanyaan FAQ berhasil diperbarui!');
                 } else {
                     if (allAdminFaqs.length >= MAX_FAQS) {
-                        showAlert('warning', `Batas maksimal ${MAX_FAQS} FAQ sudah tercapai.`);
+                        showFaqModalAlert('warning', `Batas maksimal ${MAX_FAQS} FAQ sudah tercapai.`);
                         return;
                     }
                     await window.DB.addFaq(q, a);
@@ -408,7 +492,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 faqModal.classList.remove('show');
                 await refreshAdminFaqs();
             } catch (err) {
-                showAlert('danger', 'Gagal menyimpan FAQ. Silakan coba lagi.');
+                showFaqModalAlert('danger', 'Gagal menyimpan FAQ. Silakan coba lagi.');
             }
         });
     }
@@ -475,6 +559,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 const q = this.getAttribute('data-q');
                 const a = this.getAttribute('data-a');
 
+                hideFaqModalAlert();
                 faqIdInput.value = id;
                 faqPertanyaanInput.value = q;
                 faqJawabanInput.value = a;
@@ -490,7 +575,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         container.querySelectorAll('.btn-faq-delete').forEach(btn => {
             btn.addEventListener('click', async function () {
                 const id = this.getAttribute('data-id');
-                if (confirm('Apakah Anda yakin ingin menghapus pertanyaan FAQ ini?')) {
+                const confirmed = await confirmAction(
+                    'Hapus Pertanyaan FAQ?',
+                    'Pertanyaan FAQ ini akan dihapus permanen dari halaman utama.'
+                );
+                if (confirmed) {
                     await window.DB.deleteFaq(id);
                     showAlert('info', 'FAQ berhasil dihapus.');
                     await refreshAdminFaqs();
@@ -851,7 +940,13 @@ document.addEventListener('DOMContentLoaded', async function () {
         container.querySelectorAll('.btn-cat-delete').forEach(btn => {
             btn.addEventListener('click', async function () {
                 const id = this.getAttribute('data-id');
-                if (confirm('Hapus kategori ini dari halaman utama?')) {
+                const cat = allAdminCategories.find(c => c.category_id == id);
+                const detail = cat
+                    ? `Kategori "${cat.judul}" akan dihapus permanen dari halaman utama.`
+                    : 'Kategori ini akan dihapus permanen dari halaman utama.';
+
+                const confirmed = await confirmAction('Hapus Kategori?', detail);
+                if (confirmed) {
                     try {
                         await window.DB.deleteCategory(id);
                         showAlert('info', 'Kategori berhasil dihapus.');
