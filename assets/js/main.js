@@ -148,16 +148,48 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    // 4. Modal Testimoni Handlers
+    // 4. Modal Testimoni & Notifikasi Kustom Handlers
     const reviewModal = document.getElementById('reviewModal');
     const btnOpenModal = document.getElementById('btnOpenModal');
     const btnCloseModal = document.getElementById('btnCloseModal');
+
+    const noticeModal = document.getElementById('noticeModal');
+    const noticeModalTitle = document.getElementById('noticeModalTitle');
+    const noticeModalMessage = document.getElementById('noticeModalMessage');
+    const btnCloseNoticeModal = document.getElementById('btnCloseNoticeModal');
+    const btnConfirmNoticeModal = document.getElementById('btnConfirmNoticeModal');
+
+    function showNoticeModal(title, message) {
+        if (!noticeModal) return;
+        if (noticeModalTitle && title) noticeModalTitle.textContent = title;
+        if (noticeModalMessage && message) noticeModalMessage.textContent = message;
+        noticeModal.classList.add('show');
+        noticeModal.setAttribute('aria-hidden', 'false');
+        if (btnConfirmNoticeModal) btnConfirmNoticeModal.focus();
+    }
+
+    function closeNoticeModal() {
+        if (!noticeModal) return;
+        noticeModal.classList.remove('show');
+        noticeModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (btnCloseNoticeModal) {
+        btnCloseNoticeModal.addEventListener('click', closeNoticeModal);
+    }
+
+    if (btnConfirmNoticeModal) {
+        btnConfirmNoticeModal.addEventListener('click', closeNoticeModal);
+    }
 
     if (btnOpenModal && reviewModal) {
         btnOpenModal.addEventListener('click', () => {
             // Cek apakah device sudah pernah kirim ulasan
             if (localStorage.getItem('01_has_submitted_review') === 'true') {
-                alert('Anda sudah pernah mengirimkan ulasan dari perangkat ini. Terima kasih!');
+                showNoticeModal(
+                    'Ulasan Sudah Terkirim',
+                    'Anda sudah pernah mengirimkan ulasan dari perangkat ini. Terima kasih!'
+                );
                 return;
             }
             reviewModal.classList.add('show');
@@ -177,6 +209,16 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (e.target === reviewModal) {
             reviewModal.classList.remove('show');
             reviewModal.setAttribute('aria-hidden', 'true');
+        }
+        if (e.target === noticeModal) {
+            closeNoticeModal();
+        }
+    });
+
+    // Tutup modal notifikasi dengan tombol Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeModal && noticeModal.classList.contains('show')) {
+            closeNoticeModal();
         }
     });
 });

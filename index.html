@@ -274,6 +274,28 @@
         </div>
     </div>
 
+    <!-- Modal Notifikasi Kustom (Pengganti alert bawaan browser) -->
+    <div id="noticeModal" class="modal-backdrop" aria-hidden="true" role="alertdialog" aria-modal="true"
+        aria-labelledby="noticeModalTitle" aria-describedby="noticeModalMessage">
+        <div class="modal-dialog notice-modal-dialog">
+            <button type="button" id="btnCloseNoticeModal" class="btn-close-modal notice-close-btn"
+                aria-label="Tutup notifikasi">&times;</button>
+            <div class="notice-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h3 id="noticeModalTitle" class="notice-title">Ulasan Sudah Terkirim</h3>
+            <p id="noticeModalMessage" class="notice-message">
+                Anda sudah pernah mengirimkan ulasan dari perangkat ini. Terima kasih!
+            </p>
+            <button type="button" id="btnConfirmNoticeModal" class="btn-pill btn-pill-dark btn-block">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="site-footer" id="kontak">
         <div class="footer-inner">
