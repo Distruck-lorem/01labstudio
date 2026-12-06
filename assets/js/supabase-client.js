@@ -84,6 +84,70 @@ const DEFAULT_CATEGORIES = [
     { category_id: 5, judul: "Jacket Nyentil", deskripsi: "Varsity, windbreaker, track top, dan jaket outerwear unik.", link: "https://shopee.co.id/01labstudio?shopCollection=252840974#product_list", gambar: "assets/images/cat-jacket.png", urutan: 5 },
     { category_id: 6, judul: "Sepatu Mbois", deskripsi: "Sneakers pilihan terkurasi, bersih siap diajak jalan.", link: "https://shopee.co.id/01labstudio?shopCollection=252840998#product_list", gambar: "assets/images/cat-sepatu.png", urutan: 6 }
 ];
+// Helper kompresi foto galeri di browser sebelum diupload ke Supabase Storage / fallback
+function compressImageFile(file, maxDim = 1200, quality = 0.84) {
+    return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+            return reject(new Error('File harus berupa gambar (JPG, PNG, WebP, atau GIF).'));
+        }
+
+        // GIF animasi atau SVG tidak dikompres via canvas
+        if (file.type === 'image/gif') {
+            return resolve({ blob: file, ext: 'gif', mime: 'image/gif' });
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar dari galeri.'));
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Format gambar tidak valid atau rusak.'));
+            img.onload = () => {
+                let { width, height } = img;
+                if (width > maxDim || height > maxDim) {
+                    const ratio = Math.min(maxDim / width, maxDim / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const outputMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+                const ext = outputMime === 'image/webp' ? 'webp' : 'jpg';
+
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        resolve({ blob, ext, mime: outputMime });
+                    } else {
+                        // Fallback ke JPEG bila browser gagal encode WebP
+                        canvas.toBlob((jpgBlob) => {
+                            if (jpgBlob) {
+                                resolve({ blob: jpgBlob, ext: 'jpg', mime: 'image/jpeg' });
+                            } else {
+                                resolve({ blob: file, ext: 'jpg', mime: file.type || 'image/jpeg' });
+                            }
+                        }, 'image/jpeg', quality);
+                    }
+                }, outputMime, quality);
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Gagal mengonversi gambar.'));
+        reader.readAsDataURL(blob);
+    });
+}
+
 // Helper inisialisasi localStorage
 function initLocalStorageData() {
     if (!localStorage.getItem('01_categories')) {
@@ -381,15 +445,63 @@ window.DB = {
         return list.sort((a, b) => a.urutan - b.urutan);
     },
 
+    // 10.1 Upload Foto Kategori dari Galeri ke Supabase Storage (Fallback ke Data URL terkompresi)
+    async uploadCategoryImage(file) {
+        const compressed = await compressImageFile(file, 1200, 0.84);
+        const randomPart = Math.random().toString(36).substring(2, 8);
+        const filePath = `categories/cat-${Date.now()}-${randomPart}.${compressed.ext}`;
+
+        if (sbClient) {
+            try {
+                const { error } = await sbClient.storage
+                    .from('category-images')
+                    .upload(filePath, compressed.blob, {
+                        cacheControl: '3600',
+                        contentType: compressed.mime,
+                        upsert: false
+                    });
+
+                if (!error) {
+                    const { data: pubData } = sbClient.storage
+                        .from('category-images')
+                        .getPublicUrl(filePath);
+
+                    if (pubData && pubData.publicUrl) {
+                        return { url: pubData.publicUrl, source: 'storage' };
+                    }
+                } else {
+                    console.warn('[01labstudio] Supabase Storage upload fallback (pastikan bucket & RLS category-images sudah dijalankan di schema.sql):', error.message);
+                    const compact = await compressImageFile(file, 800, 0.76);
+                    const dataUrl = await blobToDataUrl(compact.blob);
+                    return { url: dataUrl, source: 'fallback', warning: error.message };
+                }
+            } catch (err) {
+                console.warn('[01labstudio] Gagal upload ke Supabase Storage, beralih ke gambar terkompresi:', err);
+                const compact = await compressImageFile(file, 800, 0.76);
+                const dataUrl = await blobToDataUrl(compact.blob);
+                return { url: dataUrl, source: 'fallback', warning: err.message };
+            }
+        }
+
+        const compact = await compressImageFile(file, 800, 0.76);
+        const dataUrl = await blobToDataUrl(compact.blob);
+        return { url: dataUrl, source: 'local' };
+    },
+
     // 10a. Tambah Kategori Baru (Admin)
     async addCategory(cat) {
         const list = await this.getCategories();
+        const parsedUrutan = parseInt(cat.urutan, 10);
+        const urutan = Number.isFinite(parsedUrutan) && parsedUrutan > 0
+            ? parsedUrutan
+            : (list.length ? Math.max(...list.map(c => c.urutan || 0)) + 1 : 1);
+
         const newRecord = {
             judul: cat.judul.trim(),
             deskripsi: cat.deskripsi.trim(),
             link: cat.link.trim(),
             gambar: cat.gambar.trim(),
-            urutan: list.length ? Math.max(...list.map(c => c.urutan || 0)) + 1 : 1
+            urutan: urutan
         };
 
         if (sbClient) {
@@ -398,6 +510,9 @@ window.DB = {
                 console.error('Supabase add category error:', error);
                 throw error;
             }
+            const cached = JSON.parse(localStorage.getItem('01_categories')) || DEFAULT_CATEGORIES;
+            cached.push(data[0]);
+            localStorage.setItem('01_categories', JSON.stringify(cached));
             return data[0];
         }
 
@@ -413,7 +528,9 @@ window.DB = {
         ['judul', 'deskripsi', 'link', 'gambar'].forEach(k => {
             if (fields[k] !== undefined) payload[k] = String(fields[k]).trim();
         });
-        if (fields.urutan !== undefined) payload.urutan = parseInt(fields.urutan, 10);
+        if (fields.urutan !== undefined && Number.isFinite(parseInt(fields.urutan, 10))) {
+            payload.urutan = parseInt(fields.urutan, 10);
+        }
 
         if (sbClient) {
             const { error } = await sbClient

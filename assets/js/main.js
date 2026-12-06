@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 categoriesGrid.innerHTML = categories.map(cat => `
                     <a href="${escapeHtml(safeUrl(cat.link))}" target="_blank" rel="noopener noreferrer"
                         class="category-card" data-target="shopee">
-                        <img src="${escapeHtml(cat.gambar)}" alt="${escapeHtml(cat.judul)}" class="category-bg" loading="lazy">
+                        <img src="${escapeHtml(safeImageSrc(cat.gambar))}" alt="${escapeHtml(cat.judul)}" class="category-bg" loading="lazy">
                         <div class="category-overlay">
                             <h3 class="category-title">${escapeHtml(cat.judul)}</h3>
                             <p class="category-desc">${escapeHtml(cat.deskripsi)}</p>
@@ -184,6 +184,20 @@ document.addEventListener('DOMContentLoaded', async function() {
 // Hanya izinkan link http/https (cegah link "javascript:" berbahaya)
 function safeUrl(url) {
     return /^https?:\/\//i.test(String(url || '').trim()) ? url.trim() : '#';
+}
+
+// Sanitasi sumber gambar kategori (URL http/https, path lokal assets/, atau data:image terkompresi)
+function safeImageSrc(src) {
+    const val = String(src || '').trim();
+    if (
+        /^https?:\/\//i.test(val) ||
+        /^assets\//i.test(val) ||
+        /^\.\.?\/assets\//i.test(val) ||
+        /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(val)
+    ) {
+        return val;
+    }
+    return 'assets/images/cat-hoodie.png';
 }
 
 // Utility sanitasi XSS

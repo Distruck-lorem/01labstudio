@@ -171,6 +171,72 @@ ON CONFLICT (category_id) DO NOTHING;
 SELECT setval('categories_category_id_seq', COALESCE((SELECT MAX(category_id) FROM categories), 1));
 CREATE INDEX IF NOT EXISTS idx_categories_urutan ON categories (urutan ASC);
 
+-- Kebijakan RLS Tabel Categories
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+
 DROP POLICY IF EXISTS "Public can manage categories" ON categories;
-CREATE POLICY "Public can manage categories" ON categories FOR ALL TO anon USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Public can select categories" ON categories;
+CREATE POLICY "Public can select categories"
+ON categories FOR SELECT
+TO anon, authenticated
+USING (true);
+
+DROP POLICY IF EXISTS "Public can insert categories" ON categories;
+CREATE POLICY "Public can insert categories"
+ON categories FOR INSERT
+TO anon, authenticated
+WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public can update categories" ON categories;
+CREATE POLICY "Public can update categories"
+ON categories FOR UPDATE
+TO anon, authenticated
+USING (true)
+WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public can delete categories" ON categories;
+CREATE POLICY "Public can delete categories"
+ON categories FOR DELETE
+TO anon, authenticated
+USING (true);
+
+-- ============================================================================
+-- 7. Supabase Storage Bucket & RLS untuk Upload Foto Kategori dari Galeri
+-- ============================================================================
+-- Membuat bucket publik 'category-images' (maks 5 MB, khusus file gambar)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'category-images',
+    'category-images',
+    true,
+    5242880,
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = EXCLUDED.public,
+    file_size_limit = EXCLUDED.file_size_limit,
+    allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+-- Catatan: RLS pada storage.objects sudah aktif secara bawaan dari Supabase.
+-- Karena bucket bersifat public=true, file gambar sudah bisa diakses via Public URL tanpa policy SELECT.
+-- Sengaja tidak memakai policy SELECT agar klien luar tidak bisa melakukan listing (.list()) seluruh isi bucket.
+DROP POLICY IF EXISTS "Public can view category images" ON storage.objects;
+
+DROP POLICY IF EXISTS "Public can upload category images" ON storage.objects;
+CREATE POLICY "Public can upload category images"
+ON storage.objects FOR INSERT
+TO anon, authenticated
+WITH CHECK (bucket_id = 'category-images');
+
+DROP POLICY IF EXISTS "Public can update category images" ON storage.objects;
+CREATE POLICY "Public can update category images"
+ON storage.objects FOR UPDATE
+TO anon, authenticated
+USING (bucket_id = 'category-images')
+WITH CHECK (bucket_id = 'category-images');
+
+DROP POLICY IF EXISTS "Public can delete category images" ON storage.objects;
+CREATE POLICY "Public can delete category images"
+ON storage.objects FOR DELETE
+TO anon, authenticated
+USING (bucket_id = 'category-images');

@@ -270,9 +270,11 @@
         <div class="modal-dialog">
             <div class="modal-header">
                 <h3 id="categoryModalTitle">Tambah Kategori</h3>
-                <button type="button" class="modal-close" id="btnCloseCategoryModal">&times;</button>
+                <button type="button" class="modal-close" id="btnCloseCategoryModal" aria-label="Tutup">&times;</button>
             </div>
             <div class="modal-body">
+                <div id="categoryModalAlert" class="alert d-none"></div>
+
                 <form id="categoryForm" novalidate>
                     <input type="hidden" id="categoryId">
 
@@ -304,9 +306,32 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="categoryGambar">Gambar Kartu <span class="text-danger">*</span></label>
+                        <label for="categoryGambarFile">Foto Kartu Kategori <span class="text-danger">*</span></label>
+
+                        <!-- Upload Foto dari Galeri Perangkat -->
+                        <div class="category-upload-box" id="categoryUploadBox">
+                            <input type="file" id="categoryGambarFile" class="d-none"
+                                accept="image/png,image/jpeg,image/webp,image/gif">
+                            <label for="categoryGambarFile" class="category-upload-btn">
+                                Pilih Foto dari Galeri
+                            </label>
+                            <p class="category-upload-hint">
+                                Format JPG, PNG, WebP, atau GIF (otomatis dikompres agar ringan).
+                            </p>
+                            <div id="categoryFileInfo" class="category-file-info d-none">
+                                <span id="categoryFileName" class="category-file-name"></span>
+                                <button type="button" id="btnClearCategoryFile" class="btn-clear-file">Batal</button>
+                            </div>
+                        </div>
+
+                        <img id="categoryGambarPreview" class="admin-category-preview d-none" alt="Preview gambar kategori">
+
+                        <div class="category-or-divider">
+                            <span>atau pakai gambar bawaan / URL</span>
+                        </div>
+
                         <input type="text" id="categoryGambar" class="form-control" list="categoryGambarOptions"
-                            placeholder="assets/images/cat-hoodie.png atau https://..." required>
+                            placeholder="assets/images/cat-hoodie.png atau https://...">
                         <datalist id="categoryGambarOptions">
                             <option value="assets/images/cat-hoodie.png">
                             <option value="assets/images/cat-sweatshirt.png">
@@ -315,10 +340,6 @@
                             <option value="assets/images/cat-jacket.png">
                             <option value="assets/images/cat-sepatu.png">
                         </datalist>
-                        <small class="text-muted mt-1" style="display: block; font-size: 0.82rem;">
-                            Pilih gambar bawaan, atau tempel URL gambar (https://...).
-                        </small>
-                        <img id="categoryGambarPreview" class="admin-category-preview d-none" alt="Preview gambar">
                     </div>
 
                     <div class="form-group mb-4">

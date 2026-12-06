@@ -501,9 +501,13 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // 5. Logika Kelola Kategori Pilihan
     const MAX_CATEGORIES = 9;
+    const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB sebelum kompresi otomatis
     let allAdminCategories = [];
+    let selectedCategoryFile = null;
+    let previewObjectUrl = null;
 
     const categoryModal = document.getElementById('categoryModal');
+    const categoryModalAlert = document.getElementById('categoryModalAlert');
     const btnOpenCategoryModal = document.getElementById('btnOpenCategoryModal');
     const btnCloseCategoryModal = document.getElementById('btnCloseCategoryModal');
     const categoryForm = document.getElementById('categoryForm');
@@ -514,34 +518,151 @@ document.addEventListener('DOMContentLoaded', async function () {
     const catDeskripsiCount = document.getElementById('categoryDeskripsiCount');
     const catLinkInput = document.getElementById('categoryLink');
     const catGambarInput = document.getElementById('categoryGambar');
+    const catGambarFileInput = document.getElementById('categoryGambarFile');
+    const catUploadBox = document.getElementById('categoryUploadBox');
+    const catFileInfo = document.getElementById('categoryFileInfo');
+    const catFileName = document.getElementById('categoryFileName');
+    const btnClearCatFile = document.getElementById('btnClearCategoryFile');
     const catGambarPreview = document.getElementById('categoryGambarPreview');
     const catUrutanInput = document.getElementById('categoryUrutan');
 
     // Path gambar disimpan relatif dari root (assets/...), sedangkan admin ada di /admin
     function adminImgSrc(path) {
         if (!path) return '';
-        return /^(https?:)?\/\//i.test(path) || path.startsWith('/') ? path : '../' + path;
+        const clean = String(path).trim();
+        if (/^(https?:)?\/\//i.test(clean) || clean.startsWith('/') || clean.startsWith('data:image/') || clean.startsWith('blob:')) {
+            return clean;
+        }
+        return '../' + clean;
     }
 
-    // Tambahkan #product_list agar Shopee langsung scroll ke daftar produk etalase
+    // Tambahkan https:// bila lupa dan #product_list agar Shopee langsung scroll ke daftar produk
     function normalizeShopeeLink(url) {
-        let link = url.trim();
+        let link = (url || '').trim();
+        if (link && !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(link) && /^(www\.)?shopee\./i.test(link)) {
+            link = 'https://' + link;
+        }
         if (/shopee\./i.test(link) && !link.includes('#')) link += '#product_list';
         return link;
     }
 
+    function showCategoryModalAlert(type, msg) {
+        if (!categoryModalAlert) return;
+        categoryModalAlert.className = 'alert alert-' + type;
+        categoryModalAlert.textContent = msg;
+        categoryModalAlert.classList.remove('d-none');
+    }
+
+    function hideCategoryModalAlert() {
+        if (!categoryModalAlert) return;
+        categoryModalAlert.classList.add('d-none');
+        categoryModalAlert.textContent = '';
+    }
+
+    function revokePreviewUrl() {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
+    }
+
+    function clearSelectedGalleryFile(restoreUrlPreview = true) {
+        selectedCategoryFile = null;
+        revokePreviewUrl();
+        if (catGambarFileInput) catGambarFileInput.value = '';
+        if (catFileInfo) catFileInfo.classList.add('d-none');
+        if (catFileName) catFileName.textContent = '';
+        if (restoreUrlPreview) updateCategoryPreview();
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function handleGalleryFileSelect(file) {
+        hideCategoryModalAlert();
+        if (!file) return;
+
+        if (!file.type || !file.type.startsWith('image/')) {
+            showCategoryModalAlert('danger', 'File harus berupa gambar (JPG, PNG, WebP, atau GIF).');
+            if (catGambarFileInput) catGambarFileInput.value = '';
+            return;
+        }
+        if (file.size > MAX_RAW_IMAGE_BYTES) {
+            showCategoryModalAlert('danger', 'Ukuran foto maksimal 10 MB.');
+            if (catGambarFileInput) catGambarFileInput.value = '';
+            return;
+        }
+
+        selectedCategoryFile = file;
+        revokePreviewUrl();
+        previewObjectUrl = URL.createObjectURL(file);
+
+        if (catFileName) catFileName.textContent = `${file.name} (${formatFileSize(file.size)})`;
+        if (catFileInfo) catFileInfo.classList.remove('d-none');
+        if (catGambarPreview) {
+            catGambarPreview.src = previewObjectUrl;
+            catGambarPreview.classList.remove('d-none');
+        }
+    }
+
     function updateCategoryPreview() {
-        const src = adminImgSrc(catGambarInput.value.trim());
-        if (src) {
+        if (selectedCategoryFile && previewObjectUrl) {
+            catGambarPreview.src = previewObjectUrl;
+            catGambarPreview.classList.remove('d-none');
+            return;
+        }
+        const src = adminImgSrc(catGambarInput ? catGambarInput.value.trim() : '');
+        if (src && catGambarPreview) {
             catGambarPreview.src = src;
             catGambarPreview.classList.remove('d-none');
-        } else {
+        } else if (catGambarPreview) {
             catGambarPreview.classList.add('d-none');
         }
     }
 
+    if (catGambarFileInput) {
+        catGambarFileInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                handleGalleryFileSelect(this.files[0]);
+            }
+        });
+    }
+
+    if (btnClearCatFile) {
+        btnClearCatFile.addEventListener('click', () => clearSelectedGalleryFile(true));
+    }
+
+    if (catUploadBox) {
+        ['dragenter', 'dragover'].forEach(evtName => {
+            catUploadBox.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                catUploadBox.classList.add('drag-over');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+            catUploadBox.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                catUploadBox.classList.remove('drag-over');
+            });
+        });
+        catUploadBox.addEventListener('drop', (e) => {
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files[0]) handleGalleryFileSelect(files[0]);
+        });
+    }
+
     if (catGambarInput && catGambarPreview) {
-        catGambarInput.addEventListener('input', updateCategoryPreview);
+        catGambarInput.addEventListener('input', () => {
+            if (selectedCategoryFile) {
+                clearSelectedGalleryFile(false);
+            }
+            updateCategoryPreview();
+        });
         catGambarPreview.addEventListener('error', () => catGambarPreview.classList.add('d-none'));
     }
 
@@ -551,8 +672,16 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
+    function closeCategoryModal() {
+        clearSelectedGalleryFile(false);
+        hideCategoryModalAlert();
+        if (categoryModal) categoryModal.classList.remove('show');
+    }
+
     function openCategoryModal(cat) {
         categoryForm.reset();
+        clearSelectedGalleryFile(false);
+        hideCategoryModalAlert();
         catIdInput.value = cat ? cat.category_id : '';
         catJudulInput.value = cat ? cat.judul : '';
         catDeskripsiInput.value = cat ? cat.deskripsi : '';
@@ -577,54 +706,88 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     if (btnCloseCategoryModal && categoryModal) {
-        btnCloseCategoryModal.addEventListener('click', () => categoryModal.classList.remove('show'));
+        btnCloseCategoryModal.addEventListener('click', closeCategoryModal);
     }
 
     window.addEventListener('click', (e) => {
-        if (e.target === categoryModal) categoryModal.classList.remove('show');
+        if (e.target === categoryModal) closeCategoryModal();
     });
 
     if (categoryForm) {
         categoryForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-            const id = catIdInput.value;
-            const data = {
-                judul: catJudulInput.value.trim(),
-                deskripsi: catDeskripsiInput.value.trim(),
-                link: normalizeShopeeLink(catLinkInput.value),
-                gambar: catGambarInput.value.trim(),
-                urutan: parseInt(catUrutanInput.value, 10) || allAdminCategories.length + 1
-            };
+            hideCategoryModalAlert();
 
-            if (data.judul.length < 3) return alert('Judul kategori minimal 3 karakter.');
-            if (data.deskripsi.length < 10) return alert('Deskripsi minimal 10 karakter.');
-            if (!/^https?:\/\//i.test(data.link)) return alert('Link harus diawali http:// atau https://');
-            if (!data.gambar) return alert('Gambar kartu wajib diisi.');
+            const id = catIdInput.value;
+            const judul = catJudulInput.value.trim();
+            const deskripsi = catDeskripsiInput.value.trim();
+            const link = normalizeShopeeLink(catLinkInput.value);
+            const rawGambarUrl = catGambarInput.value.trim();
+            const urutan = parseInt(catUrutanInput.value, 10) || (allAdminCategories.length + 1);
+
+            if (judul.length < 3) {
+                showCategoryModalAlert('danger', 'Judul kategori minimal 3 karakter.');
+                catJudulInput.focus();
+                return;
+            }
+            if (deskripsi.length < 10) {
+                showCategoryModalAlert('danger', 'Deskripsi minimal 10 karakter.');
+                catDeskripsiInput.focus();
+                return;
+            }
+            if (!/^https?:\/\//i.test(link)) {
+                showCategoryModalAlert('danger', 'Link Shopee harus berupa URL valid (diawali http:// atau https://).');
+                catLinkInput.focus();
+                return;
+            }
+            if (!selectedCategoryFile && !rawGambarUrl) {
+                showCategoryModalAlert('danger', 'Silakan pilih foto dari galeri atau masukkan URL/gambar bawaan.');
+                return;
+            }
+            if (!id && allAdminCategories.length >= MAX_CATEGORIES) {
+                showCategoryModalAlert('warning', `Batas maksimal ${MAX_CATEGORIES} kategori sudah tercapai.`);
+                return;
+            }
 
             const btnSave = document.getElementById('btnSaveCategory');
             btnSave.disabled = true;
-            btnSave.textContent = 'Menyimpan...';
 
             try {
+                let finalGambarUrl = rawGambarUrl;
+                let storageFallbackWarning = false;
+
+                if (selectedCategoryFile) {
+                    btnSave.textContent = 'Mengupload foto...';
+                    const uploadResult = await window.DB.uploadCategoryImage(selectedCategoryFile);
+                    finalGambarUrl = uploadResult.url;
+                    storageFallbackWarning = uploadResult.source === 'fallback';
+                }
+
+                btnSave.textContent = 'Menyimpan...';
+                const data = { judul, deskripsi, link, gambar: finalGambarUrl, urutan };
+
                 if (id) {
                     await window.DB.updateCategory(id, data);
-                    showAlert('success', `Kategori "${data.judul}" berhasil diperbarui!`);
+                    showAlert(
+                        storageFallbackWarning ? 'warning' : 'success',
+                        storageFallbackWarning
+                            ? `Kategori "${data.judul}" diperbarui, tetapi bucket Supabase Storage belum siap (jalankan SQL Storage di database/schema.sql).`
+                            : `Kategori "${data.judul}" berhasil diperbarui!`
+                    );
                 } else {
-                    if (allAdminCategories.length >= MAX_CATEGORIES) {
-                        showAlert('warning', `Batas maksimal ${MAX_CATEGORIES} kategori sudah tercapai.`);
-                        return;
-                    }
-                    const created = await window.DB.addCategory(data);
-                    // addCategory memberi urutan otomatis; terapkan urutan pilihan admin
-                    if (created && created.category_id) {
-                        await window.DB.updateCategory(created.category_id, { urutan: data.urutan });
-                    }
-                    showAlert('success', `Kategori "${data.judul}" berhasil ditambahkan!`);
+                    await window.DB.addCategory(data);
+                    showAlert(
+                        storageFallbackWarning ? 'warning' : 'success',
+                        storageFallbackWarning
+                            ? `Kategori "${data.judul}" ditambahkan, tetapi bucket Supabase Storage belum siap (jalankan SQL Storage di database/schema.sql).`
+                            : `Kategori "${data.judul}" berhasil ditambahkan!`
+                    );
                 }
-                categoryModal.classList.remove('show');
+                closeCategoryModal();
                 await refreshAdminCategories();
             } catch (err) {
-                showAlert('danger', 'Gagal menyimpan kategori. Silakan coba lagi.');
+                console.error('Save category error:', err);
+                showCategoryModalAlert('danger', 'Gagal menyimpan kategori: ' + (err.message || 'Silakan coba lagi.'));
             } finally {
                 btnSave.disabled = false;
                 btnSave.textContent = 'Simpan Kategori';

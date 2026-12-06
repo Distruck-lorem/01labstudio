@@ -640,3 +640,122 @@
 .admin-category-preview.d-none {
     display: none;
 }
+
+/* Modal Close & Alert Variants */
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 0 4px;
+}
+
+.modal-close:hover {
+    color: var(--text-black);
+}
+
+.alert-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.alert-info {
+    background-color: #e0f2fe;
+    color: #075985;
+}
+
+/* Gallery Upload Box di Modal Kategori */
+.category-upload-box {
+    border: 1.5px dashed #a1a1aa;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    background-color: #fafafa;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.category-upload-box.drag-over {
+    border-color: var(--text-black);
+    background-color: #f0f0f0;
+}
+
+.category-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 25px;
+    background-color: var(--text-black);
+    color: #e5e5e5;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.category-upload-btn:hover {
+    opacity: 0.88;
+}
+
+.category-upload-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.category-file-info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.category-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.btn-clear-file {
+    background: transparent;
+    border: 1px solid #166534;
+    color: #166534;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.btn-clear-file:hover {
+    background-color: #166534;
+    color: #ffffff;
+}
+
+.category-or-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.category-or-divider::before,
+.category-or-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--border-light);
+}
