@@ -562,3 +562,81 @@
     gap: 0.5rem;
     flex-shrink: 0;
 }
+/* --------------------------------------------------------------------------
+   6. Admin Kategori Pilihan Section
+   -------------------------------------------------------------------------- */
+.admin-category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.admin-category-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.admin-category-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--bg-neutral);
+}
+
+.admin-category-body {
+    padding: 1rem 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+}
+
+.admin-category-order {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.admin-category-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #18181b;
+}
+
+.admin-category-desc {
+    font-size: 0.9rem;
+    color: #52525b;
+    line-height: 1.5;
+}
+
+.admin-category-link {
+    font-size: 12px;
+    color: #2563eb;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-category-body .action-btn-group {
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+.admin-category-preview {
+    display: block;
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 0.75rem;
+    border: 1px solid var(--border-light);
+}
+
+.admin-category-preview.d-none {
+    display: none;
+}
