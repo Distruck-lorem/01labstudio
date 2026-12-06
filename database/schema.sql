@@ -122,3 +122,32 @@ CREATE POLICY "Public can delete testimonials" ON testimonials FOR DELETE TO ano
 ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can manage faqs" ON faqs;
 CREATE POLICY "Public can manage faqs" ON faqs FOR ALL TO anon USING (true) WITH CHECK (true);
+
+-- ============================================================================
+-- 6. Tabel Kategori Pilihan (Kartu kategori di landing page, bisa diedit admin)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS categories (
+    category_id BIGSERIAL PRIMARY KEY,
+    judul VARCHAR(50) NOT NULL,
+    deskripsi VARCHAR(120) NOT NULL,
+    link TEXT NOT NULL,
+    gambar TEXT NOT NULL,
+    urutan INTEGER DEFAULT 0,
+    diubah_pada TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO categories (category_id, judul, deskripsi, link, gambar, urutan) VALUES
+(1, 'Hoodie Tjakep', 'Heavyweight hoodies vintage, graphic fleece & boxy fit.', 'https://shopee.co.id/01labstudio?shopCollection=252840687#product_list', 'assets/images/cat-hoodie.png', 1),
+(2, 'Sweatshirt Hangat', 'Crewneck vintage terawat, bahan lembut, dan nyaman dipakai.', 'https://shopee.co.id/01labstudio?shopCollection=252840729#product_list', 'assets/images/cat-sweatshirt.png', 2),
+(3, 'Kerapihan', 'Kemeja, flannel, polo & busana rapi formal-kasual.', 'https://shopee.co.id/01labstudio?shopCollection=252840861#product_list', 'assets/images/cat-kerapihan.png', 3),
+(4, 'T-shirt Pintek', 'Kaos vintage print retro, band tee & graphic streetwear.', 'https://shopee.co.id/01labstudio?shopCollection=252840942#product_list', 'assets/images/cat-tshirt.png', 4),
+(5, 'Jacket Nyentil', 'Varsity, windbreaker, track top, dan jaket outerwear unik.', 'https://shopee.co.id/01labstudio?shopCollection=252840974#product_list', 'assets/images/cat-jacket.png', 5),
+(6, 'Sepatu Mbois', 'Sneakers pilihan terkurasi, bersih siap diajak jalan.', 'https://shopee.co.id/01labstudio?shopCollection=252840998#product_list', 'assets/images/cat-sepatu.png', 6)
+ON CONFLICT (category_id) DO NOTHING;
+
+SELECT setval('categories_category_id_seq', COALESCE((SELECT MAX(category_id) FROM categories), 1));
+CREATE INDEX IF NOT EXISTS idx_categories_urutan ON categories (urutan ASC);
+
+ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can manage categories" ON categories;
+CREATE POLICY "Public can manage categories" ON categories FOR ALL TO anon USING (true) WITH CHECK (true);

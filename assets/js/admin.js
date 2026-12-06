@@ -477,8 +477,211 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
+    // 5. Logika Kelola Kategori Pilihan
+    const MAX_CATEGORIES = 9;
+    let allAdminCategories = [];
+
+    const categoryModal = document.getElementById('categoryModal');
+    const btnOpenCategoryModal = document.getElementById('btnOpenCategoryModal');
+    const btnCloseCategoryModal = document.getElementById('btnCloseCategoryModal');
+    const categoryForm = document.getElementById('categoryForm');
+    const categoryModalTitle = document.getElementById('categoryModalTitle');
+    const catIdInput = document.getElementById('categoryId');
+    const catJudulInput = document.getElementById('categoryJudul');
+    const catDeskripsiInput = document.getElementById('categoryDeskripsi');
+    const catDeskripsiCount = document.getElementById('categoryDeskripsiCount');
+    const catLinkInput = document.getElementById('categoryLink');
+    const catGambarInput = document.getElementById('categoryGambar');
+    const catGambarPreview = document.getElementById('categoryGambarPreview');
+    const catUrutanInput = document.getElementById('categoryUrutan');
+
+    // Path gambar disimpan relatif dari root (assets/...), sedangkan admin ada di /admin
+    function adminImgSrc(path) {
+        if (!path) return '';
+        return /^(https?:)?\/\//i.test(path) || path.startsWith('/') ? path : '../' + path;
+    }
+
+    // Tambahkan #product_list agar Shopee langsung scroll ke daftar produk etalase
+    function normalizeShopeeLink(url) {
+        let link = url.trim();
+        if (/shopee\./i.test(link) && !link.includes('#')) link += '#product_list';
+        return link;
+    }
+
+    function updateCategoryPreview() {
+        const src = adminImgSrc(catGambarInput.value.trim());
+        if (src) {
+            catGambarPreview.src = src;
+            catGambarPreview.classList.remove('d-none');
+        } else {
+            catGambarPreview.classList.add('d-none');
+        }
+    }
+
+    if (catGambarInput && catGambarPreview) {
+        catGambarInput.addEventListener('input', updateCategoryPreview);
+        catGambarPreview.addEventListener('error', () => catGambarPreview.classList.add('d-none'));
+    }
+
+    if (catDeskripsiInput && catDeskripsiCount) {
+        catDeskripsiInput.addEventListener('input', function () {
+            catDeskripsiCount.textContent = `${this.value.length} / 120`;
+        });
+    }
+
+    function openCategoryModal(cat) {
+        categoryForm.reset();
+        catIdInput.value = cat ? cat.category_id : '';
+        catJudulInput.value = cat ? cat.judul : '';
+        catDeskripsiInput.value = cat ? cat.deskripsi : '';
+        catLinkInput.value = cat ? cat.link : '';
+        catGambarInput.value = cat ? cat.gambar : '';
+        catUrutanInput.value = cat ? cat.urutan : allAdminCategories.length + 1;
+        catDeskripsiCount.textContent = `${catDeskripsiInput.value.length} / 120`;
+        categoryModalTitle.textContent = cat ? 'Edit Kategori' : 'Tambah Kategori';
+        updateCategoryPreview();
+        categoryModal.classList.add('show');
+        catJudulInput.focus();
+    }
+
+    if (btnOpenCategoryModal && categoryModal) {
+        btnOpenCategoryModal.addEventListener('click', function () {
+            if (allAdminCategories.length >= MAX_CATEGORIES) {
+                showAlert('warning', `Batas maksimal ${MAX_CATEGORIES} kategori sudah tercapai. Edit atau hapus kategori lama terlebih dahulu.`);
+                return;
+            }
+            openCategoryModal(null);
+        });
+    }
+
+    if (btnCloseCategoryModal && categoryModal) {
+        btnCloseCategoryModal.addEventListener('click', () => categoryModal.classList.remove('show'));
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target === categoryModal) categoryModal.classList.remove('show');
+    });
+
+    if (categoryForm) {
+        categoryForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = catIdInput.value;
+            const data = {
+                judul: catJudulInput.value.trim(),
+                deskripsi: catDeskripsiInput.value.trim(),
+                link: normalizeShopeeLink(catLinkInput.value),
+                gambar: catGambarInput.value.trim(),
+                urutan: parseInt(catUrutanInput.value, 10) || allAdminCategories.length + 1
+            };
+
+            if (data.judul.length < 3) return alert('Judul kategori minimal 3 karakter.');
+            if (data.deskripsi.length < 10) return alert('Deskripsi minimal 10 karakter.');
+            if (!/^https?:\/\//i.test(data.link)) return alert('Link harus diawali http:// atau https://');
+            if (!data.gambar) return alert('Gambar kartu wajib diisi.');
+
+            const btnSave = document.getElementById('btnSaveCategory');
+            btnSave.disabled = true;
+            btnSave.textContent = 'Menyimpan...';
+
+            try {
+                if (id) {
+                    await window.DB.updateCategory(id, data);
+                    showAlert('success', `Kategori "${data.judul}" berhasil diperbarui!`);
+                } else {
+                    if (allAdminCategories.length >= MAX_CATEGORIES) {
+                        showAlert('warning', `Batas maksimal ${MAX_CATEGORIES} kategori sudah tercapai.`);
+                        return;
+                    }
+                    const created = await window.DB.addCategory(data);
+                    // addCategory memberi urutan otomatis; terapkan urutan pilihan admin
+                    if (created && created.category_id) {
+                        await window.DB.updateCategory(created.category_id, { urutan: data.urutan });
+                    }
+                    showAlert('success', `Kategori "${data.judul}" berhasil ditambahkan!`);
+                }
+                categoryModal.classList.remove('show');
+                await refreshAdminCategories();
+            } catch (err) {
+                showAlert('danger', 'Gagal menyimpan kategori. Silakan coba lagi.');
+            } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = 'Simpan Kategori';
+            }
+        });
+    }
+
+    async function refreshAdminCategories() {
+        const container = document.getElementById('adminCategoryList');
+        if (!container) return;
+        try {
+            allAdminCategories = await window.DB.getCategories();
+            renderAdminCategories();
+        } catch (err) {
+            container.innerHTML = '<p class="text-danger">Gagal memuat daftar kategori.</p>';
+        }
+    }
+
+    function renderAdminCategories() {
+        const container = document.getElementById('adminCategoryList');
+        if (!container) return;
+
+        if (btnOpenCategoryModal) {
+            btnOpenCategoryModal.textContent = `Tambah Kategori (${allAdminCategories.length}/${MAX_CATEGORIES})`;
+            btnOpenCategoryModal.classList.toggle('btn-secondary', allAdminCategories.length >= MAX_CATEGORIES);
+            btnOpenCategoryModal.classList.toggle('btn-primary', allAdminCategories.length < MAX_CATEGORIES);
+        }
+
+        if (allAdminCategories.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center py-4">Belum ada kategori. Klik Tambah Kategori untuk membuat.</p>';
+            return;
+        }
+
+        container.innerHTML = allAdminCategories.map(cat => `
+            <div class="admin-category-card">
+                <img src="${escapeHtml(adminImgSrc(cat.gambar))}" alt="${escapeHtml(cat.judul)}" class="admin-category-thumb">
+                <div class="admin-category-body">
+                    <span class="admin-category-order">#${cat.urutan}</span>
+                    <h3 class="admin-category-title">${escapeHtml(cat.judul)}</h3>
+                    <p class="admin-category-desc">${escapeHtml(cat.deskripsi)}</p>
+                    <a href="${escapeHtml(cat.link)}" target="_blank" rel="noopener noreferrer" class="admin-category-link">${escapeHtml(cat.link)}</a>
+                    <div class="action-btn-group">
+                        <button type="button" class="btn-icon-action btn-cat-edit" data-id="${cat.category_id}" title="Edit Kategori">
+                            <img src="../assets/icons/pencil.svg" alt="Edit" class="icon-inline">
+                        </button>
+                        <button type="button" class="btn-icon-action btn-icon-delete btn-cat-delete" data-id="${cat.category_id}" title="Hapus Kategori">
+                            <img src="../assets/icons/trash.svg" alt="Hapus" class="icon-inline">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        container.querySelectorAll('.btn-cat-edit').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const cat = allAdminCategories.find(c => c.category_id == this.getAttribute('data-id'));
+                if (cat) openCategoryModal(cat);
+            });
+        });
+
+        container.querySelectorAll('.btn-cat-delete').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const id = this.getAttribute('data-id');
+                if (confirm('Hapus kategori ini dari halaman utama?')) {
+                    try {
+                        await window.DB.deleteCategory(id);
+                        showAlert('info', 'Kategori berhasil dihapus.');
+                        await refreshAdminCategories();
+                    } catch (err) {
+                        showAlert('danger', 'Gagal menghapus kategori.');
+                    }
+                }
+            });
+        });
+    }
+
     // Load initial list
     await refreshAdminTestimonials();
+    await refreshAdminCategories();
     await refreshAdminFaqs();
 
     function showAlert(type, msg) {

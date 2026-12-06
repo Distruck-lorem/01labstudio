@@ -120,6 +120,28 @@
             </div>
         </section>
 
+        <!-- Section: Kelola Kategori Pilihan -->
+        <section class="admin-section mb-5">
+            <div class="section-header-row mb-3"
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 class="admin-section-title">Kelola Kategori Pilihan</h2>
+                    <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.25rem;">
+                        Atur judul, deskripsi, gambar, dan link etalase Shopee tiap kartu kategori (Maks. 9 kategori).
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnOpenCategoryModal">
+                        Tambah Kategori
+                    </button>
+                </div>
+            </div>
+
+            <div class="admin-category-grid" id="adminCategoryList">
+                <div class="loading-state">Memuat data kategori...</div>
+            </div>
+        </section>
+
         <!-- Section: Kelola Tanya Jawab (FAQ) -->
         <section class="admin-section mb-5">
             <div class="section-header-row mb-3"
@@ -237,6 +259,76 @@
 
                     <button type="submit" id="btnSaveFaq" class="btn btn-primary btn-block">
                         Simpan FAQ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kelola Kategori (Tambah & Edit) -->
+    <div class="modal-backdrop" id="categoryModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Tambah Kategori</h3>
+                <button type="button" class="modal-close" id="btnCloseCategoryModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm" novalidate>
+                    <input type="hidden" id="categoryId">
+
+                    <div class="form-group mb-3">
+                        <label for="categoryJudul">Judul Kategori <span class="text-danger">*</span></label>
+                        <input type="text" id="categoryJudul" class="form-control"
+                            placeholder="Contoh: Hoodie Tjakep" required maxlength="50">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="categoryDeskripsi">Deskripsi Singkat <span class="text-danger">*</span></label>
+                        <input type="text" id="categoryDeskripsi" class="form-control"
+                            placeholder="Contoh: Heavyweight hoodies vintage, graphic fleece & boxy fit." required
+                            maxlength="120">
+                        <div class="d-flex-between mt-1">
+                            <small class="text-muted">Maksimal 120 karakter.</small>
+                            <small id="categoryDeskripsiCount" class="text-muted">0 / 120</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="categoryLink">Link Etalase Shopee <span class="text-danger">*</span></label>
+                        <input type="url" id="categoryLink" class="form-control"
+                            placeholder="https://shopee.co.id/01labstudio?shopCollection=...#product_list" required>
+                        <small class="text-muted mt-1" style="display: block; font-size: 0.82rem;">
+                            Buka etalase di Shopee, salin URL-nya. Akhiran <code>#product_list</code> akan ditambahkan
+                            otomatis agar langsung lompat ke daftar produk.
+                        </small>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="categoryGambar">Gambar Kartu <span class="text-danger">*</span></label>
+                        <input type="text" id="categoryGambar" class="form-control" list="categoryGambarOptions"
+                            placeholder="assets/images/cat-hoodie.png atau https://..." required>
+                        <datalist id="categoryGambarOptions">
+                            <option value="assets/images/cat-hoodie.png">
+                            <option value="assets/images/cat-sweatshirt.png">
+                            <option value="assets/images/cat-kerapihan.png">
+                            <option value="assets/images/cat-tshirt.png">
+                            <option value="assets/images/cat-jacket.png">
+                            <option value="assets/images/cat-sepatu.png">
+                        </datalist>
+                        <small class="text-muted mt-1" style="display: block; font-size: 0.82rem;">
+                            Pilih gambar bawaan, atau tempel URL gambar (https://...).
+                        </small>
+                        <img id="categoryGambarPreview" class="admin-category-preview d-none" alt="Preview gambar">
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="categoryUrutan">Urutan Tampil</label>
+                        <input type="number" id="categoryUrutan" class="form-control" min="1" max="99"
+                            placeholder="1">
+                    </div>
+
+                    <button type="submit" id="btnSaveCategory" class="btn btn-primary btn-block">
+                        Simpan Kategori
                     </button>
                 </form>
             </div>

@@ -79,6 +79,37 @@ document.addEventListener('DOMContentLoaded', async function() {
         console.warn('Gagal memuat konten dinamis:', err);
     }
 
+    // 2b. Load & Render Kategori Pilihan (dari database, bisa diedit di admin)
+    const categoriesGrid = document.querySelector('#kategori .categories-grid');
+    if (categoriesGrid) {
+        try {
+            const categories = await window.DB.getCategories();
+            // Jika data kosong/gagal, kartu statis bawaan HTML tetap dipakai
+            if (categories && categories.length > 0) {
+                categoriesGrid.innerHTML = categories.map(cat => `
+                    <a href="${escapeHtml(safeUrl(cat.link))}" target="_blank" rel="noopener noreferrer"
+                        class="category-card" data-target="shopee">
+                        <img src="${escapeHtml(cat.gambar)}" alt="${escapeHtml(cat.judul)}" class="category-bg" loading="lazy">
+                        <div class="category-overlay">
+                            <h3 class="category-title">${escapeHtml(cat.judul)}</h3>
+                            <p class="category-desc">${escapeHtml(cat.deskripsi)}</p>
+                        </div>
+                    </a>
+                `).join('');
+
+                // Pencatat klik Analytics untuk kartu baru. Sengaja tanpa class "track-btn"
+                // agar tidak ikut dipasangi listener oleh tracker.js (mencegah klik tercatat 2x)
+                categoriesGrid.querySelectorAll('.category-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        if (window.DB && window.DB.trackClick) window.DB.trackClick('shopee');
+                    });
+                });
+            }
+        } catch (err) {
+            console.warn('Gagal memuat kategori, memakai kartu bawaan:', err);
+        }
+    }
+
     // 3. Load & Render Accordion FAQ
     const faqList = document.getElementById('faqList');
     if (faqList) {
@@ -149,6 +180,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 });
+
+// Hanya izinkan link http/https (cegah link "javascript:" berbahaya)
+function safeUrl(url) {
+    return /^https?:\/\//i.test(String(url || '').trim()) ? url.trim() : '#';
+}
 
 // Utility sanitasi XSS
 function escapeHtml(str) {
