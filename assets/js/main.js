@@ -230,7 +230,8 @@ function safeUrl(url) {
 
 // Sanitasi sumber gambar kategori (URL http/https, path lokal assets/, atau data:image terkompresi)
 function safeImageSrc(src) {
-    const val = String(src || '').trim();
+    const val = String(src || '').trim()
+        .replace(/^((\.\.?\/)?assets\/images\/(?:cat-[a-z0-9-]+|hero|logo_01labstudio-removed))\.png$/i, '$1.webp');
     if (
         /^https?:\/\//i.test(val) ||
         /^assets\//i.test(val) ||
@@ -239,7 +240,7 @@ function safeImageSrc(src) {
     ) {
         return val;
     }
-    return 'assets/images/cat-hoodie.png';
+    return 'assets/images/cat-hoodie.webp';
 }
 
 // Utility sanitasi XSS

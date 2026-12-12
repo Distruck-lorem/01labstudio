@@ -618,7 +618,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     // Path gambar disimpan relatif dari root (assets/...), sedangkan admin ada di /admin
     function adminImgSrc(path) {
         if (!path) return '';
-        const clean = String(path).trim();
+        const clean = String(path).trim()
+            .replace(/^((\.\.?\/)?assets\/images\/(?:cat-[a-z0-9-]+|hero|logo_01labstudio-removed))\.png$/i, '$1.webp');
         if (/^(https?:)?\/\//i.test(clean) || clean.startsWith('/') || clean.startsWith('data:image/') || clean.startsWith('blob:')) {
             return clean;
         }

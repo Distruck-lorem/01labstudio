@@ -68,11 +68,15 @@ CREATE INDEX IF NOT EXISTS idx_testimonials_status ON testimonials (status);
 CREATE INDEX IF NOT EXISTS idx_faqs_urutan ON faqs (urutan ASC);
 CREATE INDEX IF NOT EXISTS idx_analytics_tujuan ON analytics (tujuan);
 
--- Akun Administrator Default (username: admin, password: admin123)
+-- Akun Administrator Default (admin / admin123, daffaizaz / 01labstudio)
 -- Menggunakan hash SHA-256 untuk keamanan
 INSERT INTO admins (admin_id, username, password_hash) VALUES
-(1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9')
+(1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'),
+(2, 'daffaizaz', 'b71d2be64f5eee1ac80f95c1df1c4b665c58dfb610a9db1ea2ae3762efaa7544')
 ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;
+
+-- Sinkronisasi sequence autoincrement admins
+SELECT setval('admins_admin_id_seq', COALESCE((SELECT MAX(admin_id) FROM admins), 1));
 
 -- Contoh Testimoni Pembeli
 INSERT INTO testimonials (nama, rating, isi, status, dibuat_pada) VALUES
@@ -160,12 +164,12 @@ CREATE TABLE IF NOT EXISTS categories (
 );
 
 INSERT INTO categories (category_id, judul, deskripsi, link, gambar, urutan) VALUES
-(1, 'Hoodie Tjakep', 'Heavyweight hoodies vintage, graphic fleece & boxy fit.', 'https://shopee.co.id/01labstudio?shopCollection=252840687#product_list', 'assets/images/cat-hoodie.png', 1),
-(2, 'Sweatshirt Hangat', 'Crewneck vintage terawat, bahan lembut, dan nyaman dipakai.', 'https://shopee.co.id/01labstudio?shopCollection=252840729#product_list', 'assets/images/cat-sweatshirt.png', 2),
-(3, 'Kerapihan', 'Kemeja, flannel, polo & busana rapi formal-kasual.', 'https://shopee.co.id/01labstudio?shopCollection=252840861#product_list', 'assets/images/cat-kerapihan.png', 3),
-(4, 'T-shirt Pintek', 'Kaos vintage print retro, band tee & graphic streetwear.', 'https://shopee.co.id/01labstudio?shopCollection=252840942#product_list', 'assets/images/cat-tshirt.png', 4),
-(5, 'Jacket Nyentil', 'Varsity, windbreaker, track top, dan jaket outerwear unik.', 'https://shopee.co.id/01labstudio?shopCollection=252840974#product_list', 'assets/images/cat-jacket.png', 5),
-(6, 'Sepatu Mbois', 'Sneakers pilihan terkurasi, bersih siap diajak jalan.', 'https://shopee.co.id/01labstudio?shopCollection=252840998#product_list', 'assets/images/cat-sepatu.png', 6)
+(1, 'Hoodie Tjakep', 'Heavyweight hoodies vintage, graphic fleece & boxy fit.', 'https://shopee.co.id/01labstudio?shopCollection=252840687#product_list', 'assets/images/cat-hoodie.webp', 1),
+(2, 'Sweatshirt Hangat', 'Crewneck vintage terawat, bahan lembut, dan nyaman dipakai.', 'https://shopee.co.id/01labstudio?shopCollection=252840729#product_list', 'assets/images/cat-sweatshirt.webp', 2),
+(3, 'Kerapihan', 'Kemeja, flannel, polo & busana rapi formal-kasual.', 'https://shopee.co.id/01labstudio?shopCollection=252840861#product_list', 'assets/images/cat-kerapihan.webp', 3),
+(4, 'T-shirt Pintek', 'Kaos vintage print retro, band tee & graphic streetwear.', 'https://shopee.co.id/01labstudio?shopCollection=252840942#product_list', 'assets/images/cat-tshirt.webp', 4),
+(5, 'Jacket Nyentil', 'Varsity, windbreaker, track top, dan jaket outerwear unik.', 'https://shopee.co.id/01labstudio?shopCollection=252840974#product_list', 'assets/images/cat-jacket.webp', 5),
+(6, 'Sepatu Mbois', 'Sneakers pilihan terkurasi, bersih siap diajak jalan.', 'https://shopee.co.id/01labstudio?shopCollection=252840998#product_list', 'assets/images/cat-sepatu.webp', 6)
 ON CONFLICT (category_id) DO NOTHING;
 
 SELECT setval('categories_category_id_seq', COALESCE((SELECT MAX(category_id) FROM categories), 1));

@@ -61,6 +61,11 @@ const DEFAULT_ADMINS = [
         admin_id: 1,
         username: 'admin',
         password_hash: '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'
+    },
+    {
+        admin_id: 2,
+        username: 'daffaizaz',
+        password_hash: 'b71d2be64f5eee1ac80f95c1df1c4b665c58dfb610a9db1ea2ae3762efaa7544'
     }
 ];
 
@@ -77,13 +82,19 @@ async function sha256Hex(text) {
 }
 
 const DEFAULT_CATEGORIES = [
-    { category_id: 1, judul: "Hoodie Tjakep", deskripsi: "Heavyweight hoodies vintage, graphic fleece & boxy fit.", link: "https://shopee.co.id/01labstudio?shopCollection=252840687#product_list", gambar: "assets/images/cat-hoodie.png", urutan: 1 },
-    { category_id: 2, judul: "Sweatshirt Hangat", deskripsi: "Crewneck vintage terawat, bahan lembut, dan nyaman dipakai.", link: "https://shopee.co.id/01labstudio?shopCollection=252840729#product_list", gambar: "assets/images/cat-sweatshirt.png", urutan: 2 },
-    { category_id: 3, judul: "Kerapihan", deskripsi: "Kemeja, flannel, polo & busana rapi formal-kasual.", link: "https://shopee.co.id/01labstudio?shopCollection=252840861#product_list", gambar: "assets/images/cat-kerapihan.png", urutan: 3 },
-    { category_id: 4, judul: "T-shirt Pintek", deskripsi: "Kaos vintage print retro, band tee & graphic streetwear.", link: "https://shopee.co.id/01labstudio?shopCollection=252840942#product_list", gambar: "assets/images/cat-tshirt.png", urutan: 4 },
-    { category_id: 5, judul: "Jacket Nyentil", deskripsi: "Varsity, windbreaker, track top, dan jaket outerwear unik.", link: "https://shopee.co.id/01labstudio?shopCollection=252840974#product_list", gambar: "assets/images/cat-jacket.png", urutan: 5 },
-    { category_id: 6, judul: "Sepatu Mbois", deskripsi: "Sneakers pilihan terkurasi, bersih siap diajak jalan.", link: "https://shopee.co.id/01labstudio?shopCollection=252840998#product_list", gambar: "assets/images/cat-sepatu.png", urutan: 6 }
+    { category_id: 1, judul: "Hoodie Tjakep", deskripsi: "Heavyweight hoodies vintage, graphic fleece & boxy fit.", link: "https://shopee.co.id/01labstudio?shopCollection=252840687#product_list", gambar: "assets/images/cat-hoodie.webp", urutan: 1 },
+    { category_id: 2, judul: "Sweatshirt Hangat", deskripsi: "Crewneck vintage terawat, bahan lembut, dan nyaman dipakai.", link: "https://shopee.co.id/01labstudio?shopCollection=252840729#product_list", gambar: "assets/images/cat-sweatshirt.webp", urutan: 2 },
+    { category_id: 3, judul: "Kerapihan", deskripsi: "Kemeja, flannel, polo & busana rapi formal-kasual.", link: "https://shopee.co.id/01labstudio?shopCollection=252840861#product_list", gambar: "assets/images/cat-kerapihan.webp", urutan: 3 },
+    { category_id: 4, judul: "T-shirt Pintek", deskripsi: "Kaos vintage print retro, band tee & graphic streetwear.", link: "https://shopee.co.id/01labstudio?shopCollection=252840942#product_list", gambar: "assets/images/cat-tshirt.webp", urutan: 4 },
+    { category_id: 5, judul: "Jacket Nyentil", deskripsi: "Varsity, windbreaker, track top, dan jaket outerwear unik.", link: "https://shopee.co.id/01labstudio?shopCollection=252840974#product_list", gambar: "assets/images/cat-jacket.webp", urutan: 5 },
+    { category_id: 6, judul: "Sepatu Mbois", deskripsi: "Sneakers pilihan terkurasi, bersih siap diajak jalan.", link: "https://shopee.co.id/01labstudio?shopCollection=252840998#product_list", gambar: "assets/images/cat-sepatu.webp", urutan: 6 }
 ];
+
+// Normalisasi path gambar lokal lama (.png -> .webp) agar kompatibel dengan data DB/cache lama
+function normalizeCategoryImagePath(gambar) {
+    const val = String(gambar || '').trim();
+    return val.replace(/^((\.\.?\/)?assets\/images\/(?:cat-[a-z0-9-]+|hero|logo_01labstudio-removed))\.png$/i, '$1.webp');
+}
 // Helper kompresi foto galeri di browser sebelum diupload ke Supabase Storage / fallback
 function compressImageFile(file, maxDim = 1200, quality = 0.84) {
     return new Promise((resolve, reject) => {
@@ -164,6 +175,22 @@ function initLocalStorageData() {
     }
     if (!localStorage.getItem('01_admins')) {
         localStorage.setItem('01_admins', JSON.stringify(DEFAULT_ADMINS));
+    } else {
+        try {
+            const existingAdmins = JSON.parse(localStorage.getItem('01_admins')) || [];
+            let updated = false;
+            DEFAULT_ADMINS.forEach(defAdmin => {
+                if (!existingAdmins.some(a => a.username === defAdmin.username)) {
+                    existingAdmins.push(defAdmin);
+                    updated = true;
+                }
+            });
+            if (updated) {
+                localStorage.setItem('01_admins', JSON.stringify(existingAdmins));
+            }
+        } catch (e) {
+            localStorage.setItem('01_admins', JSON.stringify(DEFAULT_ADMINS));
+        }
     }
     if (!localStorage.getItem('01_analytics')) {
         localStorage.setItem('01_analytics', JSON.stringify([
@@ -434,15 +461,21 @@ window.DB = {
 
     // 10. Ambil Daftar Kategori Pilihan
     async getCategories() {
+        const normalizeList = (items) => items.map(cat => ({
+            ...cat,
+            gambar: normalizeCategoryImagePath(cat.gambar)
+        }));
+
         if (sbClient) {
             const { data, error } = await sbClient.from('categories').select('*').order('urutan', { ascending: true });
             if (!error && data) {
-                localStorage.setItem('01_categories', JSON.stringify(data));
-                return data;
+                const normalized = normalizeList(data);
+                localStorage.setItem('01_categories', JSON.stringify(normalized));
+                return normalized;
             }
         }
         const list = JSON.parse(localStorage.getItem('01_categories')) || DEFAULT_CATEGORIES;
-        return list.sort((a, b) => a.urutan - b.urutan);
+        return normalizeList(list).sort((a, b) => a.urutan - b.urutan);
     },
 
     // 10.1 Upload Foto Kategori dari Galeri ke Supabase Storage (Fallback ke Data URL terkompresi)
