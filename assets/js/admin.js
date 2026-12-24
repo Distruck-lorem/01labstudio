@@ -5,7 +5,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', async function () {
-    // Helper navigasi aman untuk Vercel cleanUrls & Localhost
+    // [ROUTING HELPER] Menyesuaikan URL redirect agar aman di Vercel cleanUrls (/login) & Localhost (/admin/...)
     function getAdminUrl(target) {
         const path = window.location.pathname;
         if (path.includes('/admin')) {
@@ -16,8 +16,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     // -------------------------------------------------------------------------
-    // A. LOGIKA HALAMAN LOGIN ADMIN (admin/login.html)
-    // -------------------------------------------------------------------------
+    // [A. LOGIN ADMIN] Jika ada #adminLoginForm, verifikasi lewat window.DB.verifyAdmin() lalu simpan ke sessionStorage
     const loginForm = document.getElementById('adminLoginForm');
     if (loginForm) {
         // Jika sudah login, langsung ke dashboard
@@ -70,7 +69,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     // -------------------------------------------------------------------------
     // B. LOGIKA DASHBOARD ADMIN (admin/index.html)
     // -------------------------------------------------------------------------
-    // Guard Sesi: Pastikan admin sudah login
+    // [GUARD SESI] Wajib sudah login di sessionStorage; jika belum, lempar kembali ke login.html
     if (sessionStorage.getItem('01_admin_logged') !== 'true') {
         window.location.href = getAdminUrl('login.html');
         return;
@@ -87,7 +86,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // Helper Modal Konfirmasi Hapus Kustom (Pengganti window.confirm)
+    // [MODAL KONFIRMASI] Pengganti window.confirm() berbasis Promise (dipakai saat hapus testimoni, FAQ, & kategori)
     const confirmModal = document.getElementById('confirmDeleteModal');
     const confirmModalTitle = document.getElementById('confirmModalTitle');
     const confirmModalMessage = document.getElementById('confirmModalMessage');
@@ -123,8 +122,18 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && confirmModal && confirmModal.classList.contains('show')) {
+        if (e.key !== 'Escape') return;
+        if (confirmModal && confirmModal.classList.contains('show')) {
             resolveConfirmModal(false);
+        } else if (categoryModal && categoryModal.classList.contains('show')) {
+            closeCategoryModal();
+        } else if (faqModal && faqModal.classList.contains('show')) {
+            hideFaqModalAlert();
+            faqModal.classList.remove('show');
+            faqModal.setAttribute('aria-hidden', 'true');
+        } else if (editModal && editModal.classList.contains('show')) {
+            editModal.classList.remove('show');
+            editModal.setAttribute('aria-hidden', 'true');
         }
     });
 
@@ -147,7 +156,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // 1. Load Data Moderasi Testimoni
+    // [1. MODERASI TESTIMONI] Muat semua status (getTestimonials(false)), filter tab, edit status, & hapus
     let allAdminTestimonials = [];
     let currentAdminFilter = 'all';
 
@@ -233,6 +242,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 document.getElementById('editStatus').value = status;
 
                 document.getElementById('editModal').classList.add('show');
+                document.getElementById('editModal').setAttribute('aria-hidden', 'false');
             });
         });
 
@@ -271,7 +281,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     const btnSaveStatus = document.getElementById('btnSaveStatus');
 
     if (btnCloseEditModal && editModal) {
-        btnCloseEditModal.addEventListener('click', () => editModal.classList.remove('show'));
+        btnCloseEditModal.addEventListener('click', () => {
+            editModal.classList.remove('show');
+            editModal.setAttribute('aria-hidden', 'true');
+        });
     }
 
     if (btnSaveStatus) {
@@ -280,12 +293,13 @@ document.addEventListener('DOMContentLoaded', async function () {
             const newStatus = document.getElementById('editStatus').value;
             await window.DB.updateTestimonialStatus(id, newStatus);
             editModal.classList.remove('show');
+            editModal.setAttribute('aria-hidden', 'true');
             showAlert('success', `Status ulasan berhasil diperbarui menjadi "${newStatus}".`);
             await refreshAdminTestimonials();
         });
     }
 
-    // 2. Load & Save Form Kontak (Sesuai Wireframe: Whatsapp & Instagram)
+    // [2. EDITOR KONTAK & TENTANG KAMI] Muat isi awal dari getContents(), simpan lewat updateContent()
     const contents = await window.DB.getContents();
     const inputWa = document.getElementById('inputWhatsapp');
     const inputIg = document.getElementById('inputInstagram');
@@ -343,7 +357,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // 3. Load Rekap Klik Tombol (Analytics) & KPI Ulasan
+    // [3. ANALYTICS DASHBOARD] Hitung total klik shopee/whatsapp/instagram dari getAnalytics() + tombol Refresh Data
     async function refreshAdminAnalytics() {
         try {
             const analytics = await window.DB.getAnalytics();
@@ -385,7 +399,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // 4. Logika Kelola FAQ (Tanya Jawab)
+    // [4. KELOLA FAQ] Batas maksimal MAX_FAQS = 8; satu modal #faqModal untuk Tambah (id kosong) & Edit (id terisi)
     const MAX_FAQS = 8;
     let allAdminFaqs = [];
 
@@ -440,6 +454,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (faqJawabanCount) faqJawabanCount.textContent = '0 / 500';
             if (faqModalTitle) faqModalTitle.textContent = 'Tambah Pertanyaan FAQ';
             faqModal.classList.add('show');
+            faqModal.setAttribute('aria-hidden', 'false');
             faqPertanyaanInput.focus();
         });
     }
@@ -449,6 +464,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         btnCloseFaqModal.addEventListener('click', () => {
             hideFaqModalAlert();
             faqModal.classList.remove('show');
+            faqModal.setAttribute('aria-hidden', 'true');
         });
     }
 
@@ -456,6 +472,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         if (e.target === faqModal) {
             hideFaqModalAlert();
             faqModal.classList.remove('show');
+            faqModal.setAttribute('aria-hidden', 'true');
         }
     });
 
@@ -490,6 +507,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     showAlert('success', 'Pertanyaan FAQ baru berhasil ditambahkan!');
                 }
                 faqModal.classList.remove('show');
+                faqModal.setAttribute('aria-hidden', 'true');
                 await refreshAdminFaqs();
             } catch (err) {
                 showFaqModalAlert('danger', 'Gagal menyimpan FAQ. Silakan coba lagi.');
@@ -567,6 +585,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 if (faqJawabanCount) faqJawabanCount.textContent = `${a.length} / 500`;
                 if (faqModalTitle) faqModalTitle.textContent = 'Edit Pertanyaan FAQ';
                 faqModal.classList.add('show');
+                faqModal.setAttribute('aria-hidden', 'false');
                 faqPertanyaanInput.focus();
             });
         });
@@ -588,7 +607,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // 5. Logika Kelola Kategori Pilihan
+    // [5. KELOLA KATEGORI] Batas MAX_CATEGORIES = 9, file mentah maks 10 MB, upload ke Storage, & CRUD tabel categories
     const MAX_CATEGORIES = 9;
     const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB sebelum kompresi otomatis
     let allAdminCategories = [];
@@ -765,7 +784,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     function closeCategoryModal() {
         clearSelectedGalleryFile(false);
         hideCategoryModalAlert();
-        if (categoryModal) categoryModal.classList.remove('show');
+        if (categoryModal) {
+            categoryModal.classList.remove('show');
+            categoryModal.setAttribute('aria-hidden', 'true');
+        }
     }
 
     function openCategoryModal(cat) {
@@ -782,6 +804,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         categoryModalTitle.textContent = cat ? 'Edit Kategori' : 'Tambah Kategori';
         updateCategoryPreview();
         categoryModal.classList.add('show');
+        categoryModal.setAttribute('aria-hidden', 'false');
         catJudulInput.focus();
     }
 
@@ -803,6 +826,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         if (e.target === categoryModal) closeCategoryModal();
     });
 
+    // [SUBMIT KATEGORI] Validasi input → upload foto galeri (jika ada) → updateCategory (edit) atau addCategory (baru)
     if (categoryForm) {
         categoryForm.addEventListener('submit', async function (e) {
             e.preventDefault();
@@ -960,7 +984,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     }
 
-    // Load initial list
+    // [LOAD AWAL DASHBOARD] Muat data awal testimoni, kategori, dan FAQ setelah halaman siap
     await refreshAdminTestimonials();
     await refreshAdminCategories();
     await refreshAdminFaqs();
@@ -983,6 +1007,7 @@ function renderStars(rating) {
     return filled.repeat(r) + empty.repeat(5 - r);
 }
 
+// [KEAMANAN XSS ADMIN] Sanitasi teks input/DB sebelum dirender ke tabel & kartu admin via innerHTML
 function escapeHtml(str) {
     if (!str) return '';
     return str

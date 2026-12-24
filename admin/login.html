@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
-    <title>Login Panel Admin - 01labstudio</title>
+    <title>Login Panel Admin — 01labstudio</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../assets/icons/01labstudio.svg">
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Syne + Plus Jakarta Sans + Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
         rel="stylesheet">
 
     <!-- CSS -->
@@ -25,32 +25,43 @@
 
 <body class="wireframe-login-body">
 
+    <div class="ambient-grain" aria-hidden="true"></div>
+
     <!-- Header -->
     <header class="wireframe-header">
         <div class="admin-header-inner">
             <a href="../index.html" class="brand-logo" aria-label="01labstudio Home">
                 <img src="../assets/icons/01labstudio.svg" alt="01labstudio" class="brand-logo-img">
+                <span class="brand-badge">ADMIN</span>
+            </a>
+            <a href="../index.html" class="btn-admin btn-admin-outline-light">
+                <span>&larr; Website</span>
             </a>
         </div>
     </header>
 
-    <!-- Kartu Login Tengah Sesuai Sketsa Wireframe -->
-    <div class="login-center-wrapper">
+    <!-- Kartu Login Tengah -->
+    <main class="login-center-wrapper">
         <div class="wireframe-login-card">
-            <h2 class="login-title">Login</h2>
+            <div class="login-card-head">
+                <span class="mono-tag login-eyebrow">01LABSTUDIO // CONSOLE</span>
+                <h1 class="login-title">Admin Login</h1>
+                <p class="login-subtitle">Masuk untuk mengelola katalog kategori, moderasi testimoni, FAQ, dan kontak resmi.</p>
+            </div>
 
             <div id="loginAlert" class="alert d-none"></div>
 
             <form id="adminLoginForm">
                 <div class="form-group mb-3">
                     <label for="adminUsername">Username</label>
-                    <input type="text" id="adminUsername" class="form-control" placeholder="username" required
-                        autofocus>
+                    <input type="text" id="adminUsername" class="form-control" placeholder="Masukkan username" required
+                        autocomplete="username" autofocus>
                 </div>
 
                 <div class="form-group mb-4">
                     <label for="adminPassword">Password</label>
-                    <input type="password" id="adminPassword" class="form-control" placeholder="password" required>
+                    <input type="password" id="adminPassword" class="form-control" placeholder="Masukkan password" required
+                        autocomplete="current-password">
                 </div>
 
                 <button type="submit" id="btnLoginSubmit" class="btn btn-wireframe-login btn-block">
@@ -58,13 +69,11 @@
                 </button>
             </form>
 
-            <div class="login-help text-center mt-3">
-                <div class="mt-2">
-                    <a href="../index.html" class="text-muted small">&larr; Kembali ke Website</a>
-                </div>
+            <div class="login-help">
+                <a href="../index.html" class="login-back-link">&larr; Kembali ke Halaman Utama</a>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Scripts -->
     <script src="../assets/js/supabase-client.js"></script>

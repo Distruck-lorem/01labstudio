@@ -1,11 +1,83 @@
 /**
- * 01labstudio - Navigasi, Accordion FAQ, & Loader Konten
+ * 01labstudio - Navigasi, Accordion FAQ, Loader Konten, & Interaksi Editorial
  * Proyek Akhir Pemrograman Web (M) - Kelompok 5
  * Mitra: 01labstudio
  */
 
 document.addEventListener('DOMContentLoaded', async function() {
-    // 1. Toggle Hamburger Menu Navigasi Mobile (360px support)
+    // [0. EDITORIAL PRELOADER CURTAIN] Cepat (< 650ms) agar langsung terasa mewah tanpa menghambat
+    const labLoader = document.getElementById('labLoader');
+    const labLoaderBar = document.getElementById('labLoaderBar');
+    if (labLoader) {
+        requestAnimationFrame(() => {
+            if (labLoaderBar) labLoaderBar.style.width = '75%';
+        });
+        setTimeout(() => {
+            if (labLoaderBar) labLoaderBar.style.width = '100%';
+        }, 280);
+        setTimeout(() => {
+            labLoader.classList.add('is-done');
+        }, 560);
+    }
+
+    // [0b. STICKY GLASS NAVBAR ON SCROLL]
+    const siteHeader = document.getElementById('siteHeader');
+    if (siteHeader) {
+        const onScrollHeader = () => {
+            siteHeader.classList.toggle('scrolled', window.scrollY > 24);
+        };
+        onScrollHeader();
+        window.addEventListener('scroll', onScrollHeader, { passive: true });
+    }
+
+    // [0c. MAGNETIC CURSOR AURA SPOTLIGHT]
+    const cursorAura = document.getElementById('cursorAura');
+    if (cursorAura && window.matchMedia('(hover: hover)').matches) {
+        let auraX = -999;
+        let auraY = -999;
+        let curX = -999;
+        let curY = -999;
+        let auraRunning = false;
+
+        const tickAura = () => {
+            curX += (auraX - curX) * 0.14;
+            curY += (auraY - curY) * 0.14;
+            cursorAura.style.transform = `translate3d(${curX - 230}px, ${curY - 230}px, 0)`;
+            if (Math.abs(auraX - curX) > 0.5 || Math.abs(auraY - curY) > 0.5) {
+                requestAnimationFrame(tickAura);
+            } else {
+                auraRunning = false;
+            }
+        };
+
+        window.addEventListener('pointermove', (e) => {
+            auraX = e.clientX;
+            auraY = e.clientY;
+            if (!auraRunning) {
+                auraRunning = true;
+                requestAnimationFrame(tickAura);
+            }
+        }, { passive: true });
+    }
+
+    // [0d. SCROLL REVEAL OBSERVER]
+    const revealEls = document.querySelectorAll('.reveal');
+    if (revealEls.length > 0 && 'IntersectionObserver' in window) {
+        const revealObs = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        revealEls.forEach(el => revealObs.observe(el));
+    } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+    }
+
+    // [NAVIGASI MOBILE] 1. Toggle Hamburger Menu (360px support); stopPropagation cegah langsung tertutup oleh listener document
     const navToggle = document.getElementById('navToggle');
     const mainNav = document.getElementById('mainNav');
 
@@ -42,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         });
     }
 
-    // 2. Load Konten Dinamis (Tentang Kami & Tautan Kontak)
+    // [KONTEN DINAMIS] 2. Ambil Tentang Kami, Alamat, & Link Shopee/WA/IG dari tabel contents
     try {
         const contents = await window.DB.getContents();
 
@@ -56,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Sinkronisasi Link Shopee
         if (contents.link_shopee) {
-            ['navShopeeBtn', 'heroShopeeBtn', 'floatShopeeBtn'].forEach(id => {
+            ['navShopeeBtn', 'heroShopeeBtn', 'floatShopeeBtn', 'footerShopeeBtn', 'footerShopeeCta'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.href = contents.link_shopee;
             });
@@ -79,38 +151,46 @@ document.addEventListener('DOMContentLoaded', async function() {
         console.warn('Gagal memuat konten dinamis:', err);
     }
 
-    // 2b. Load & Render Kategori Pilihan (dari database, bisa diedit di admin)
+    // [KATEGORI PUBLIK] 2b. Render kartu kategori dari DB (urut urutan ASC) & sinkronkan ke 3D Runway
     const categoriesGrid = document.querySelector('#kategori .categories-grid');
     if (categoriesGrid) {
         try {
             const categories = await window.DB.getCategories();
-            // Jika data kosong/gagal, kartu statis bawaan HTML tetap dipakai
             if (categories && categories.length > 0) {
-                categoriesGrid.innerHTML = categories.map(cat => `
+                categoriesGrid.innerHTML = categories.map((cat, idx) => `
                     <a href="${escapeHtml(safeUrl(cat.link))}" target="_blank" rel="noopener noreferrer"
                         class="category-card" data-target="shopee">
                         <img src="${escapeHtml(safeImageSrc(cat.gambar))}" alt="${escapeHtml(cat.judul)}" class="category-bg" loading="lazy">
                         <div class="category-overlay">
+                            <span class="category-tag">ARCHIVE // ${String(idx + 1).padStart(2, '0')}</span>
                             <h3 class="category-title">${escapeHtml(cat.judul)}</h3>
                             <p class="category-desc">${escapeHtml(cat.deskripsi)}</p>
                         </div>
                     </a>
                 `).join('');
 
-                // Pencatat klik Analytics untuk kartu baru. Sengaja tanpa class "track-btn"
-                // agar tidak ikut dipasangi listener oleh tracker.js (mencegah klik tercatat 2x)
+                // Pencatat klik Analytics untuk kartu baru (tanpa class "track-btn" agar tidak tercatat 2x)
                 categoriesGrid.querySelectorAll('.category-card').forEach(card => {
                     card.addEventListener('click', () => {
                         if (window.DB && window.DB.trackClick) window.DB.trackClick('shopee');
                     });
                 });
+
+                // Sinkronkan koleksi terbaru ke Three.js 3D Archive Runway
+                const normalizedForRunway = categories.map(cat => ({
+                    ...cat,
+                    link: safeUrl(cat.link),
+                    gambar: safeImageSrc(cat.gambar),
+                }));
+                window.__01LAB_CATEGORIES__ = normalizedForRunway;
+                window.dispatchEvent(new CustomEvent('01lab:categoriesLoaded', { detail: normalizedForRunway }));
             }
         } catch (err) {
             console.warn('Gagal memuat kategori, memakai kartu bawaan:', err);
         }
     }
 
-    // 3. Load & Render Accordion FAQ
+    // [FAQ ACCORDION] 3. Ambil daftar FAQ dari DB; klik satu item otomatis menutup item lain (single-open)
     const faqList = document.getElementById('faqList');
     if (faqList) {
         try {
@@ -120,9 +200,9 @@ document.addEventListener('DOMContentLoaded', async function() {
             if (faqs.length === 0) {
                 faqList.innerHTML = '<p class="text-center text-muted">Belum ada pertanyaan FAQ.</p>';
             } else {
-                faqs.forEach(faq => {
+                faqs.forEach((faq, idx) => {
                     const item = document.createElement('div');
-                    item.className = 'faq-item';
+                    item.className = idx === 0 ? 'faq-item open' : 'faq-item';
                     item.innerHTML = `
                         <div class="faq-header">
                             <span>${escapeHtml(faq.pertanyaan)}</span>
@@ -148,7 +228,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    // 4. Modal Testimoni & Notifikasi Kustom Handlers
+    // [MODAL ULASAN & NOTIFIKASI] 4. Cek flag localStorage '01_has_submitted_review' sebelum membuka #reviewModal
     const reviewModal = document.getElementById('reviewModal');
     const btnOpenModal = document.getElementById('btnOpenModal');
     const btnCloseModal = document.getElementById('btnCloseModal');
@@ -215,20 +295,26 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 
-    // Tutup modal notifikasi dengan tombol Escape
+    // Tutup modal dengan tombol Escape
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && noticeModal && noticeModal.classList.contains('show')) {
-            closeNoticeModal();
+        if (e.key === 'Escape') {
+            if (noticeModal && noticeModal.classList.contains('show')) {
+                closeNoticeModal();
+            }
+            if (reviewModal && reviewModal.classList.contains('show')) {
+                reviewModal.classList.remove('show');
+                reviewModal.setAttribute('aria-hidden', 'true');
+            }
         }
     });
 });
 
-// Hanya izinkan link http/https (cegah link "javascript:" berbahaya)
+// [KEAMANAN URL] Hanya izinkan link http/https (cegah link "javascript:" berbahaya)
 function safeUrl(url) {
     return /^https?:\/\//i.test(String(url || '').trim()) ? url.trim() : '#';
 }
 
-// Sanitasi sumber gambar kategori (URL http/https, path lokal assets/, atau data:image terkompresi)
+// [KEAMANAN GAMBAR] Sanitasi sumber gambar kategori (URL http/https, path lokal assets/, atau data:image terkompresi)
 function safeImageSrc(src) {
     const val = String(src || '').trim()
         .replace(/^((\.\.?\/)?assets\/images\/(?:cat-[a-z0-9-]+|hero|logo_01labstudio-removed))\.png$/i, '$1.webp');
@@ -243,7 +329,7 @@ function safeImageSrc(src) {
     return 'assets/images/cat-hoodie.webp';
 }
 
-// Utility sanitasi XSS
+// [KEAMANAN XSS] Ubah karakter HTML (<, >, &, ", ') agar teks user/DB tidak dieksekusi sebagai script
 function escapeHtml(str) {
     if (!str) return '';
     return str
