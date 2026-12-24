@@ -440,11 +440,15 @@ function initHeroStudio() {
     scene.add(particles);
 
     // =========================================================================
-    // 5. Interactive Drag-to-Spin, Pointer Hover Tilt & Look Switcher
+    // 5. Interactive Drag-to-Spin (Desktop + Native-Feel Mobile Touch) & Switcher
     // =========================================================================
     const pointerNDC = new THREE.Vector2(0, 0);
     const smoothPointer = new THREE.Vector2(0, 0);
+    let activePointerId = null;
     let isDragging = false;
+    let dragMode = null; // null | "spin" | "scroll"
+    let startPointerX = 0;
+    let startPointerY = 0;
     let lastPointerX = 0;
     let lastPointerY = 0;
     let userRotY = -0.22;
@@ -454,38 +458,117 @@ function initHeroStudio() {
     let isHoveredCard = false;
 
     const raycaster = new THREE.Raycaster();
+    const pickTargets = [frontCardMesh, chassisMesh, backCardMesh];
 
-    function updatePointerNDC(e) {
+    function updatePointerNDC(clientX, clientY) {
         const rect = renderer.domElement.getBoundingClientRect();
-        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        if (!rect.width || !rect.height) return;
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function endHeroDrag() {
+        if (activePointerId !== null && container.hasPointerCapture && container.hasPointerCapture(activePointerId)) {
+            try {
+                container.releasePointerCapture(activePointerId);
+            } catch (_) {
+                // Ignore if already released
+            }
+        }
+        activePointerId = null;
+        isDragging = false;
+        dragMode = null;
     }
 
     container.addEventListener("pointerdown", (e) => {
+        if (activePointerId !== null) return;
+        activePointerId = e.pointerId;
         isDragging = true;
+        startPointerX = e.clientX;
+        startPointerY = e.clientY;
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
         velRotY = 0;
         velRotX = 0;
-    });
+        updatePointerNDC(e.clientX, e.clientY);
 
-    window.addEventListener("pointermove", (e) => {
-        updatePointerNDC(e);
-        if (isDragging) {
-            const dx = e.clientX - lastPointerX;
-            const dy = e.clientY - lastPointerY;
-            lastPointerX = e.clientX;
-            lastPointerY = e.clientY;
-            velRotY = dx * 0.0085;
-            velRotX = dy * 0.0055;
-            userRotY += velRotY;
-            userRotX = THREE.MathUtils.clamp(userRotX + velRotX, -0.55, 0.55);
+        // On mouse, spin immediately; on touch, spin immediately if touching the 3D monolith directly,
+        // otherwise wait a few pixels to distinguish horizontal spin vs vertical page scroll.
+        if (e.pointerType !== "touch") {
+            dragMode = "spin";
+            if (container.setPointerCapture) {
+                try { container.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+        } else {
+            raycaster.setFromCamera(pointerNDC, camera);
+            const directHit = raycaster.intersectObjects(pickTargets, false).length > 0;
+            dragMode = directHit ? "spin" : null;
         }
     });
 
-    window.addEventListener("pointerup", () => {
-        if (isDragging) {
-            isDragging = false;
+    window.addEventListener("pointermove", (e) => {
+        updatePointerNDC(e.clientX, e.clientY);
+        if (!isDragging || e.pointerId !== activePointerId) return;
+
+        const totalDx = e.clientX - startPointerX;
+        const totalDy = e.clientY - startPointerY;
+
+        if (dragMode === null) {
+            if (Math.abs(totalDx) < 5 && Math.abs(totalDy) < 5) return;
+            if (Math.abs(totalDx) >= Math.abs(totalDy) * 0.85) {
+                dragMode = "spin";
+                if (container.setPointerCapture) {
+                    try { container.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+            } else {
+                // Vertical swipe outside card -> yield cleanly to native mobile page scroll
+                dragMode = "scroll";
+                endHeroDrag();
+                return;
+            }
+        }
+
+        if (dragMode !== "spin") return;
+
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        const isTouch = e.pointerType === "touch";
+        const sensY = isTouch ? 0.0145 : 0.0085;
+        const sensX = isTouch ? 0.008 : 0.0055;
+
+        velRotY = dx * sensY;
+        velRotX = dy * sensX;
+        userRotY += velRotY;
+        userRotX = THREE.MathUtils.clamp(userRotX + velRotX, -0.58, 0.58);
+    });
+
+    // Prevent iOS Safari / Android Chrome from hijacking touch swipes once spinning the 3D monolith
+    container.addEventListener(
+        "touchmove",
+        (e) => {
+            if (isDragging && dragMode === "spin") {
+                e.preventDefault();
+            }
+        },
+        { passive: false }
+    );
+
+    window.addEventListener("pointerup", (e) => {
+        if (e.pointerId === activePointerId) {
+            // Add subtle extra fling impulse on touch release so one flick can spin 180°–360°
+            if (e.pointerType === "touch" && dragMode === "spin") {
+                velRotY *= 1.35;
+            }
+            endHeroDrag();
+        }
+    });
+
+    window.addEventListener("pointercancel", (e) => {
+        if (e.pointerId === activePointerId) {
+            endHeroDrag();
         }
     });
 
@@ -536,8 +619,8 @@ function initHeroStudio() {
         renderer.setSize(w, h);
 
         if (w <= 768) {
-            showcaseRoot.position.set(0, -1.68, -0.55);
-            showcaseRoot.scale.setScalar(0.66);
+            showcaseRoot.position.set(0, -1.78, -0.45);
+            showcaseRoot.scale.setScalar(0.68);
         } else if (w <= 1080) {
             showcaseRoot.position.set(0, -1.35, -0.4);
             showcaseRoot.scale.setScalar(0.74);

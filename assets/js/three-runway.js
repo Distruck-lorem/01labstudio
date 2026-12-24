@@ -554,39 +554,91 @@ function initRunwayStage() {
     if (nextBtn) nextBtn.addEventListener("click", () => goToIndex(activeIndex + 1));
 
     // =========================================================================
-    // 4. Drag-to-Rotate & Raycaster Picking
+    // 4. Drag-to-Rotate (Desktop + Native-Feel Mobile Touch) & Raycaster Picking
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let activePointerId = null;
     let isDragging = false;
+    let dragLock = null; // null | "horizontal" | "vertical"
     let dragDistance = 0;
+    let startX = 0;
+    let startY = 0;
     let prevX = 0;
+    let dragPointerType = "mouse";
 
-    function setPointer(e) {
+    function setPointer(clientX, clientY) {
         const rect = renderer.domElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         pointer.set(
-            ((e.clientX - rect.left) / rect.width) * 2 - 1,
-            -((e.clientY - rect.top) / rect.height) * 2 + 1
+            ((clientX - rect.left) / rect.width) * 2 - 1,
+            -((clientY - rect.top) / rect.height) * 2 + 1
         );
     }
 
+    function resetDragState() {
+        if (activePointerId !== null && container.hasPointerCapture && container.hasPointerCapture(activePointerId)) {
+            try {
+                container.releasePointerCapture(activePointerId);
+            } catch (_) {
+                // Ignore if already released
+            }
+        }
+        activePointerId = null;
+        isDragging = false;
+        dragLock = null;
+    }
+
     container.addEventListener("pointerdown", (e) => {
+        if (activePointerId !== null) return;
+        activePointerId = e.pointerId;
         isDragging = true;
+        dragLock = e.pointerType === "touch" ? null : "horizontal";
         dragDistance = 0;
+        startX = e.clientX;
+        startY = e.clientY;
         prevX = e.clientX;
-        setPointer(e);
+        dragPointerType = e.pointerType || "mouse";
+        angularVelocity = 0;
+        setPointer(e.clientX, e.clientY);
+
+        if (dragLock === "horizontal" && container.setPointerCapture) {
+            try { container.setPointerCapture(e.pointerId); } catch (_) {}
+        }
     });
 
     window.addEventListener("pointermove", (e) => {
-        setPointer(e);
-        if (isDragging) {
+        setPointer(e.clientX, e.clientY);
+        if (isDragging && e.pointerId === activePointerId) {
+            const totalDx = e.clientX - startX;
+            const totalDy = e.clientY - startY;
+
+            if (dragLock === null) {
+                if (Math.abs(totalDx) < 5 && Math.abs(totalDy) < 5) return;
+                if (Math.abs(totalDx) >= Math.abs(totalDy) * 0.8) {
+                    dragLock = "horizontal";
+                    if (container.setPointerCapture) {
+                        try { container.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                } else {
+                    dragLock = "vertical";
+                    resetDragState();
+                    return;
+                }
+            }
+
+            if (dragLock !== "horizontal") return;
+
             const dx = e.clientX - prevX;
             prevX = e.clientX;
             dragDistance += Math.abs(dx);
-            targetAngle += dx * 0.0052;
-            angularVelocity = dx * 0.0052;
+            const sensitivity = dragPointerType === "touch" ? 0.0098 : 0.0054;
+            targetAngle += dx * sensitivity;
+            angularVelocity = dx * sensitivity;
             return;
         }
+
+        if (e.pointerType === "touch") return;
 
         const rect = renderer.domElement.getBoundingClientRect();
         const inside =
@@ -610,12 +662,27 @@ function initRunwayStage() {
         }
     });
 
-    window.addEventListener("pointerup", (e) => {
-        if (!isDragging) return;
-        isDragging = false;
+    // Prevent mobile browsers from hijacking horizontal carousel swipes
+    container.addEventListener(
+        "touchmove",
+        (e) => {
+            if (isDragging && dragLock === "horizontal") {
+                e.preventDefault();
+            }
+        },
+        { passive: false }
+    );
 
-        if (dragDistance < 8) {
-            setPointer(e);
+    window.addEventListener("pointerup", (e) => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const wasLockedHoriz = dragLock === "horizontal";
+        const netSwipeX = e.clientX - startX;
+        const moved = dragDistance;
+        const wasTouch = dragPointerType === "touch";
+        resetDragState();
+
+        if (moved < 10) {
+            setPointer(e.clientX, e.clientY);
             raycaster.setFromCamera(pointer, camera);
             const meshes = cardEntries.map((c) => c.frontMesh);
             const hits = raycaster.intersectObjects(meshes, false);
@@ -631,10 +698,22 @@ function initRunwayStage() {
                     goToIndex(hitIdx);
                 }
             }
-        } else {
-            targetAngle += angularVelocity * 4.2;
+        } else if (wasLockedHoriz) {
+            const flickBoost = wasTouch ? 6.5 : 4.2;
+            const prevIdx = activeIndex;
+            targetAngle += angularVelocity * flickBoost;
             snapToNearest();
+            // Even on a short crisp thumb flick (> 34px), advance 1 card smoothly
+            if (wasTouch && activeIndex === prevIdx && Math.abs(netSwipeX) > 34) {
+                goToIndex(prevIdx + (netSwipeX < 0 ? 1 : -1));
+            }
         }
+    });
+
+    window.addEventListener("pointercancel", (e) => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        resetDragState();
+        snapToNearest();
     });
 
     window.addEventListener("01lab:categoriesLoaded", (e) => {

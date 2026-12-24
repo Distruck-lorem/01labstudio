@@ -371,6 +371,10 @@ img {
     inset: 0;
     z-index: 2;
     cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
 
 .hero-canvas-wrap:active {
@@ -381,6 +385,7 @@ img {
     width: 100% !important;
     height: 100% !important;
     display: block;
+    touch-action: pan-y;
 }
 
 .hero-vignette {
@@ -884,6 +889,10 @@ section[id] {
     position: absolute;
     inset: 0;
     cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
 
 .runway-canvas-container:active {
@@ -894,6 +903,7 @@ section[id] {
     width: 100% !important;
     height: 100% !important;
     display: block;
+    touch-action: pan-y;
 }
 
 .runway-top-bar {
@@ -1968,7 +1978,7 @@ body.nav-open {
     }
 
     .hero-stage-hud {
-        min-height: 360px;
+        min-height: 410px;
     }
 
     .runway-canvas-shell {
@@ -1980,12 +1990,19 @@ body.nav-open {
     }
 
     .runway-nav-btn {
-        width: 40px;
-        height: 40px;
+        width: 38px;
+        height: 38px;
+        top: auto;
+        bottom: 14px;
+        transform: none;
     }
 
-    .runway-prev { left: 12px; }
-    .runway-next { right: 12px; }
+    .runway-nav-btn:hover {
+        transform: scale(1.06);
+    }
+
+    .runway-prev { left: 14px; }
+    .runway-next { right: 14px; }
 
     .runway-console {
         padding: 20px;
