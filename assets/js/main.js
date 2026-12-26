@@ -147,6 +147,14 @@ document.addEventListener('DOMContentLoaded', async function() {
             const igBtn = document.getElementById('footerIgBtn');
             if (igBtn) igBtn.href = contents.link_instagram;
         }
+
+        // Sinkronisasi Link Preloved
+        if (contents.link_preloved) {
+            ['heroPrelovedBtn', 'footerPrelovedCta', 'footerPrelovedBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = contents.link_preloved;
+            });
+        }
     } catch (err) {
         console.warn('Gagal memuat konten dinamis:', err);
     }

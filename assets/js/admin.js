@@ -304,12 +304,14 @@ document.addEventListener('DOMContentLoaded', async function () {
     const inputWa = document.getElementById('inputWhatsapp');
     const inputIg = document.getElementById('inputInstagram');
     const inputShopee = document.getElementById('inputShopee');
+    const inputPreloved = document.getElementById('inputPreloved');
     const inputAlamat = document.getElementById('inputAlamat');
     const inputAbout = document.getElementById('inputTentangKami');
 
     if (inputWa) inputWa.value = contents.link_whatsapp || '';
     if (inputIg) inputIg.value = contents.link_instagram || '';
     if (inputShopee) inputShopee.value = contents.link_shopee || '';
+    if (inputPreloved) inputPreloved.value = contents.link_preloved || 'https://preloved.co.id/01labstudio';
     if (inputAlamat) inputAlamat.value = contents.alamat || '';
     if (inputAbout) inputAbout.value = contents.tentang_kami || '';
 
@@ -321,6 +323,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             await window.DB.updateContent('link_whatsapp', inputWa.value.trim());
             await window.DB.updateContent('link_instagram', inputIg.value.trim());
             await window.DB.updateContent('link_shopee', inputShopee.value.trim());
+            if (inputPreloved) await window.DB.updateContent('link_preloved', inputPreloved.value.trim());
             await window.DB.updateContent('alamat', inputAlamat.value.trim());
             showAlert('success', 'Informasi kontak berhasil diperbarui!');
         });

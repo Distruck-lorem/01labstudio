@@ -1,4 +1,4 @@
--- 1. Tabel Testimoni Pembeli
+-- [TABEL 1: TESTIMONIALS] Status default 'menunggu' moderasi admin; rating wajib 1-5 (CHECK constraint)
 CREATE TABLE IF NOT EXISTS testimonials (
     testimonial_id BIGSERIAL PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS admins (
     password_hash TEXT NOT NULL
 );
 
--- 5. Tabel Rekap Klik Tombol (Analytics Ramah Privasi Tanpa IP)
+-- [TABEL 5: ANALYTICS] Tanpa IP address; CHECK membatasi tujuan hanya whatsapp/instagram/shopee
 CREATE TABLE IF NOT EXISTS analytics (
     analytics_id BIGSERIAL PRIMARY KEY,
     tujuan VARCHAR(50) NOT NULL CHECK (tujuan IN ('whatsapp', 'instagram', 'shopee')),
@@ -47,6 +47,7 @@ INSERT INTO contents (content_id, isi) VALUES
 ('link_whatsapp', 'https://wa.me/6282332966651'),
 ('link_instagram', 'https://instagram.com/01labstudio'),
 ('link_shopee', 'https://shopee.co.id/01labstudio'),
+('link_preloved', 'https://preloved.co.id/01labstudio'),
 ('alamat', 'Jl. Tanjung Hulu II No.13 GKB Gresik')
 ON CONFLICT (content_id) DO UPDATE SET isi = EXCLUDED.isi;
 
@@ -58,7 +59,7 @@ INSERT INTO faqs (faq_id, pertanyaan, jawaban, urutan) VALUES
 (4, 'Apakah ada update rilisan drop pakaian baru?', 'Ya, koleksi pakaian thrift dan streetwear vintage pilihan di-update secara berkala di Shopee dan diumumkan melalui akun media sosial resmi 01labstudio.', 4)
 ON CONFLICT (faq_id) DO NOTHING;
 
--- Sinkronisasi sequence autoincrement PostgreSQL agar penambahan FAQ baru tidak bentrok
+-- [SEQUENCE SYNC] Sinkronisasi autoincrement PostgreSQL setelah seed ID 1-4 agar tambah FAQ baru tidak bentrok (duplicate key)
 SELECT setval('faqs_faq_id_seq', COALESCE((SELECT MAX(faq_id) FROM faqs), 1));
 
 -- ============================================================================
@@ -97,7 +98,7 @@ INSERT INTO analytics (tujuan, dibuat_pada) VALUES
 -- Penting: Tanpa policy SELECT, role anon Supabase akan menerima data kosong []
 -- ============================================================================
 
--- 1. Izin Akses Tabel Analytics (Sinkronisasi Klik Pengunjung & Dashboard Admin)
+-- [RLS ANALYTICS] Wajib ada policy SELECT + INSERT agar dashboard admin bisa membaca jumlah klik (fix bug angka 0)
 ALTER TABLE analytics ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can select analytics" ON analytics;
 CREATE POLICY "Public can select analytics" ON analytics FOR SELECT TO anon USING (true);
@@ -127,11 +128,10 @@ ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can manage faqs" ON faqs;
 CREATE POLICY "Public can manage faqs" ON faqs FOR ALL TO anon USING (true) WITH CHECK (true);
 
--- 5. Keamanan Tabel Admins & Fungsi RPC Verifikasi Login
--- RLS diaktifkan tanpa policy SELECT untuk anon agar password_hash tidak bocor ke publik
+-- [KEAMANAN LOGIN ADMIN] RLS diaktifkan tanpa policy SELECT untuk anon agar password_hash tidak bocor ke publik
 ALTER TABLE admins ENABLE ROW LEVEL SECURITY;
 
--- Fungsi RPC SECURITY DEFINER untuk memverifikasi login langsung di PostgreSQL
+-- [RPC LOGIN] SECURITY DEFINER mengeksekusi query memakai hak pemilik DB untuk menembus RLS admins & cocokkan SHA-256
 CREATE OR REPLACE FUNCTION verify_admin_login(p_username TEXT, p_password TEXT)
 RETURNS TABLE (admin_id BIGINT, username VARCHAR)
 LANGUAGE plpgsql
@@ -172,6 +172,7 @@ INSERT INTO categories (category_id, judul, deskripsi, link, gambar, urutan) VAL
 (6, 'Sepatu Mbois', 'Sneakers pilihan terkurasi, bersih siap diajak jalan.', 'https://shopee.co.id/01labstudio?shopCollection=252840998#product_list', 'assets/images/cat-sepatu.webp', 6)
 ON CONFLICT (category_id) DO NOTHING;
 
+-- [SEQUENCE & INDEX CATEGORIES] Sinkronisasi ID setelah seed 1-6 + B-Tree index urutan tampil
 SELECT setval('categories_category_id_seq', COALESCE((SELECT MAX(category_id) FROM categories), 1));
 CREATE INDEX IF NOT EXISTS idx_categories_urutan ON categories (urutan ASC);
 
@@ -207,7 +208,7 @@ USING (true);
 -- ============================================================================
 -- 7. Supabase Storage Bucket & RLS untuk Upload Foto Kategori dari Galeri
 -- ============================================================================
--- Membuat bucket publik 'category-images' (maks 5 MB, khusus file gambar)
+-- [STORAGE BUCKET] Membuat bucket publik 'category-images' (batas 5 MB = 5242880 byte, khusus gambar)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
     'category-images',
